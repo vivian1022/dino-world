@@ -173,7 +173,131 @@
   .dino.play-balling .body { animation:ballbounce .5s ease-in-out infinite alternate; }
   @keyframes ballbounce { from{transform:translateY(0)} to{transform:translateY(-26px)} }
 
-  /* ============ SIDE INFO PANEL ============ */
+  /* ============ STATUS CARD (tap a dino to check levels) ============ */
+  #status-card {
+    position:fixed; bottom:96px; left:50%; transform:translateX(-50%) translateY(30px);
+    z-index:115; width:320px; max-width:92vw;
+    background:#fffde7; border:4px solid #ffca28; border-radius:22px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3); padding:12px 14px;
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+  }
+  #status-card.open { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
+  #status-card .sc-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  #status-card .sc-head .sc-art { width:52px; flex:none; }
+  #status-card .sc-head .sc-title { flex:1; min-width:0; }
+  #status-card .sc-name { font-size:19px; font-weight:bold; color:#4e342e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #status-card .sc-sub { font-size:12px; color:#7b1fa2; font-weight:bold; }
+  #status-card .sc-close {
+    border:none; width:32px; height:32px; border-radius:50%; background:#ef5350; color:#fff;
+    font-size:16px; cursor:pointer; font-family:inherit; flex:none;
+  }
+  #status-card .sc-actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  #status-card .sc-actions button {
+    flex:1; min-width:70px; border:none; border-radius:12px; padding:8px 6px;
+    font-family:inherit; font-size:13px; font-weight:bold; color:#fff; cursor:pointer;
+    box-shadow:0 3px 0 rgba(0,0,0,.15); white-space:nowrap;
+  }
+  #status-card .sc-actions button:active { transform:translateY(2px); box-shadow:none; }
+  .meter-row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .meter-row .mi { font-size:20px; width:26px; text-align:center; }
+  .meter-row .ml { font-size:13px; font-weight:bold; color:#5d4037; width:86px; }
+  .meter {
+    flex:1; height:16px; background:#e8e0c8; border-radius:9px; overflow:hidden;
+    border:2px solid #c9b98a; position:relative;
+  }
+  .meter .fill {
+    height:100%; border-radius:7px; transition:width .4s ease;
+    background:linear-gradient(90deg,#ffca28,#ffd54f);
+  }
+  .meter .fill.hunger { background:linear-gradient(90deg,#ff7043,#ffa270); }
+  .meter .fill.happy  { background:linear-gradient(90deg,#ab47bc,#ce93d8); }
+  .meter .fill.clean  { background:linear-gradient(90deg,#29b6f6,#81d4fa); }
+  .meter .fill.energy { background:linear-gradient(90deg,#66bb6a,#a5d6a7); }
+  .meter-row .mv { font-size:12px; font-weight:bold; color:#8d6e63; width:38px; text-align:right; }
+
+  /* per-dino mood bubble above name tag */
+  .mood { font-size:15px; line-height:1; min-height:17px; }
+
+  /* poo piles */
+  .poo {
+    position:absolute; z-index:55; width:44px; cursor:pointer;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));
+    animation:poowob 2.4s ease-in-out infinite;
+  }
+  @keyframes poowob { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+  .poo .stink { position:absolute; top:-22px; left:14px; font-size:16px; opacity:.7;
+    animation:stinkrise 2s ease-out infinite; }
+  @keyframes stinkrise {
+    0% { transform:translateY(0); opacity:.7; }
+    100% { transform:translateY(-22px); opacity:0; }
+  }
+  .dino.dirty .body svg { filter:sepia(.4) saturate(1.4) drop-shadow(0 10px 6px rgba(0,0,0,.22)); }
+  .dino.dirty .body::before {
+    content:"🦟"; position:absolute; top:-6px; left:8px; font-size:16px; z-index:5;
+    animation:flit 2.6s ease-in-out infinite;
+  }
+
+  /* ============ NAME PROMPT (on hatch) ============ */
+  #name-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:150; display:none;
+    align-items:center; justify-content:center; padding:16px;
+  }
+  #name-overlay.open { display:flex; }
+  #name-box {
+    background:#fffde7; border-radius:24px; padding:24px; max-width:400px; width:100%;
+    box-shadow:0 10px 40px rgba(0,0,0,.35); border:5px solid #66bb6a; text-align:center;
+  }
+  #name-box h2 { color:#2e7d32; font-size:24px; margin-bottom:6px; }
+  #name-box .nb-art { width:130px; margin:8px auto; }
+  #name-box p { color:#5d4037; font-size:16px; margin:6px 0 14px; }
+  #name-input {
+    width:100%; padding:12px 14px; font-size:20px; text-align:center;
+    border:3px solid #ffca28; border-radius:16px; font-family:inherit;
+    background:#fff; color:#4e342e; outline:none; user-select:text;
+  }
+  #name-input:focus { border-color:#f57c00; }
+  .name-choices { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+  .name-chip {
+    border:2px solid #aed581; background:#fff; border-radius:14px; padding:6px 12px;
+    font-family:inherit; font-size:15px; color:#33691e; font-weight:bold; cursor:pointer;
+  }
+  .name-chip:active { background:#e8f5e9; }
+  #name-ok {
+    display:block; margin:14px auto 0; border:none; border-radius:18px;
+    padding:12px 44px; font-size:20px; background:linear-gradient(#81c784,#388e3c);
+    color:#fff; cursor:pointer; font-family:inherit; box-shadow:0 4px 0 #1b5e20;
+  }
+
+  /* ============ GRAVEYARD ============ */
+  .grave {
+    position:absolute; z-index:50; width:64px; text-align:center;
+    animation:none;
+  }
+  .grave .stone { animation:none; }
+  .grave:hover .stone, .grave:active .stone { transform:rotate(-4deg); }
+  .grave .gname {
+    margin-top:2px; background:rgba(255,255,255,.85); border-radius:8px;
+    font-size:11px; font-weight:bold; color:#455a64; padding:1px 6px; white-space:nowrap;
+    box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  #grave-count {
+    position:fixed; bottom:10px; left:12px; z-index:110;
+    background:rgba(207,216,220,.95); border:2px solid #90a4ae; border-radius:14px;
+    padding:6px 12px; font-size:14px; font-weight:bold; color:#455a64; cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.2);
+  }
+
+  /* bath scrub fx */
+  .bubble-fx { position:fixed; z-index:220; pointer-events:none; font-size:22px;
+    animation:bubup 1.3s ease-out forwards; }
+  @keyframes bubup {
+    0% { transform:translate(-50%,-50%) scale(.6); opacity:1; }
+    100% { transform:translate(-50%,-190%) scale(1.5); opacity:0; }
+  }
+  .soap-ring { position:fixed; border:4px solid #b3e5fc; border-radius:50%;
+    z-index:219; pointer-events:none; animation:ringgrow 1s ease-out forwards; }
+
+
   #info-panel {
     position:fixed; top:60px; right:0; bottom:0; width:330px; max-width:85vw; z-index:120;
     background:rgba(255,249,231,.97); box-shadow:-4px 0 18px rgba(0,0,0,.2);
@@ -287,6 +411,7 @@
   <button class="tb-btn" id="btn-hatch">🥚 Hatch a Dino!</button>
   <button class="tb-btn" id="btn-music" title="Music on/off">🎵</button>
   <button class="tb-btn" id="btn-sound" title="Dino sounds on/off">🔊</button>
+  <button class="tb-btn" id="btn-grave" title="Visit the memorial garden">🪦</button>
   <button class="tb-btn" id="btn-help">❓ Help</button>
 </div>
 
@@ -340,6 +465,39 @@
   <div id="dinos-layer"></div>
 </div>
 
+<div id="grave-count">🪦 0 memorials</div>
+
+<!-- ======================= STATUS CARD ======================= -->
+<div id="status-card">
+  <div class="sc-head">
+    <div class="sc-art"></div>
+    <div class="sc-title">
+      <div class="sc-name"></div>
+      <div class="sc-sub"></div>
+    </div>
+    <button class="sc-close">✖</button>
+  </div>
+  <div class="sc-meters"></div>
+  <div class="sc-actions">
+    <button style="background:linear-gradient(#ffb74d,#f57c00)" data-act="feed">🍖 Feed</button>
+    <button style="background:linear-gradient(#4fc3f7,#0288d1)" data-act="bath">🛁 Bath</button>
+    <button style="background:linear-gradient(#66bb6a,#2e7d32)" data-act="play">🎉 Play</button>
+    <button style="background:linear-gradient(#64b5f6,#1976d2)" data-act="info">📖 Info</button>
+  </div>
+</div>
+
+<!-- ======================= NAME PROMPT ======================= -->
+<div id="name-overlay">
+  <div id="name-box">
+    <h2>Your dino hatched! 🎉</h2>
+    <div class="nb-art"></div>
+    <p>What should we call it?</p>
+    <input id="name-input" maxlength="14" placeholder="Type a name…" autocomplete="off">
+    <div class="name-choices"></div>
+    <button id="name-ok">That's its name! 💚</button>
+  </div>
+</div>
+
 <!-- ======================= SIDE INFO PANEL ======================= -->
 <div id="info-panel">
   <button id="info-close">✖</button>
@@ -363,13 +521,14 @@
   <div id="help-box">
     <h2>Welcome to Dino World! 🦕</h2>
     <p class="big">🥚 → 🦖 → 🎉</p>
-    <p><b>1.</b> Tap <b>Hatch a Dino</b> and pick an egg!</p>
-    <p><b>2.</b> Tap a dino — it talks and roars!</p>
+    <p><b>1.</b> Tap <b>Hatch a Dino</b> and pick an egg — then give it a name!</p>
+    <p><b>2.</b> Tap a dino to see its <b>Hunger, Happy, Clean and Energy</b> meters!</p>
     <p><b>3.</b> Tap a food 🍖🥬 then tap your dino to feed it.</p>
-    <p><b>4.</b> Tap the <b>Water Park 🌊, Slide 🛝, Swing, Trampoline or Ball Pit</b>
+    <p><b>4.</b> Tap the <b>Water Park 🌊, Slide 🛝, Swing, Trampoline, Ball Pit or Bath 🛁</b>
        and a dino will run over to play! Playing makes dinos happy.</p>
-    <p><b>5.</b> Feed a dino 5 times and it grows BIG. If a dino gets too hungry…
-      it flies away to dino heaven 🕊️.</p>
+    <p><b>5.</b> Dinos poo 💩 — tap the poo to clean it, or take them to the <b>Bath 🛁</b>!</p>
+    <p><b>6.</b> Feed a dino 5 times and it grows BIG. If a dino gets too hungry…
+      it rests in the memorial garden 🪦🕊️.</p>
     <p><b>6.</b> Tap the ❓ on a dino to learn all about it!</p>
     <button id="help-ok">Let's Play! 🎉</button>
   </div>
@@ -734,14 +893,42 @@ const ATTRACTIONS = [
         <circle class="ball" cx="132" cy="84"  r="11" fill="#ec407a"/><circle cx="135" cy="81" r="3.5" fill="#fff" opacity=".8"/>
       </g>
     </svg>`
+  },
+  {
+    id: "bath", name: "Bath Bubbles", x: 44, y: 44, w: 150,
+    lines: ["Rub-a-dub! 🛁", "Bubbles everywhere! 🫧", "So fresh! ✨"],
+    art: `
+    <svg viewBox="0 0 200 130">
+      <path d="M28 46 L172 46 L160 108 Q157 118 146 118 L54 118 Q43 118 40 108 Z" fill="#eceff1" stroke="#90a4ae" stroke-width="5"/>
+      <path d="M28 46 L172 46 L169 62 L31 62Z" fill="#cfd8dc" stroke="#90a4ae" stroke-width="4"/>
+      <ellipse cx="100" cy="72" rx="52" ry="26" fill="#b3e5fc"/>
+      <ellipse cx="100" cy="70" rx="44" ry="20" fill="#e1f5fe"/>
+      <g fill="none" stroke="#e1f5fe" stroke-width="6" stroke-linecap="round" opacity=".9">
+        <path class="wave" d="M60 70 q8 -7 16 0 t16 0"/>
+        <path class="wave" d="M110 78 q8 -7 16 0 t16 0"/>
+      </g>
+      <g>
+        <circle class="bubble" cx="46"  cy="34" r="10" fill="#e1f5fe" opacity=".9"/><circle cx="43" cy="31" r="3" fill="#fff"/>
+        <circle class="bubble" cx="76"  cy="20" r="7"  fill="#e1f5fe" opacity=".9"/><circle cx="74" cy="18" r="2" fill="#fff"/>
+        <circle class="bubble" cx="130" cy="26" r="12" fill="#e1f5fe" opacity=".9"/><circle cx="126" cy="22" r="4" fill="#fff"/>
+        <circle class="bubble" cx="160" cy="38" r="8"  fill="#e1f5fe" opacity=".9"/><circle cx="157" cy="36" r="2.5" fill="#fff"/>
+        <circle class="bubble" cx="104" cy="12" r="6"  fill="#e1f5fe" opacity=".9"/>
+      </g>
+      <path d="M92 108 q8 -8 16 0" fill="none" stroke="#81d4fa" stroke-width="5" stroke-linecap="round"/>
+    </svg>`
   }
 ];
 
 /* ---------------- Game state ---------------- */
 let dinos = [];
+let graves = [];
 let soundOn = true, musicOn = true;
 let selectedFood = null;
+let statusDino = null;   // dino whose status card is open
+let namingDino = null;   // dino awaiting a name
 let eggSequencer = 0, idSequencer = 0;
+
+const NAME_IDEAS = ["Rex","Dodo","Milo","Rosie","Bella","Sunny","Pip","Lulu","Bobo","Coco","Daisy","Leo","Toto","Nana","Gigi","Taco","Olive","Bubbles"];
 
 const worldEl = document.getElementById("world");
 const dinosLayer = document.getElementById("dinos-layer");
@@ -909,6 +1096,9 @@ function splashRings(at) {
 const HUNGER_TICK_MS = 4000;   // hunger ticks every 4s so kids see change
 const HUNGER_DECAY = 2;        // ~3.5 min from full to empty
 const GROWN_AT_FEEDS = 5;
+const POO_CHANCE = 0.16;       // chance per tick that a dino poops
+const CLEAN_DECAY = 2;         // cleanliness drops when poo is around
+const POO_LEVEL = 4;           // each pile of poo makes dino this much dirtier
 
 /* ---------------- Dino creation / rendering ---------------- */
 function createDino(typeId) {
@@ -921,9 +1111,10 @@ function createDino(typeId) {
     : rect.height * 0.50 + Math.random() * (rect.height * 0.16);
   return {
     uid: "d" + (++idSequencer),
-    type: t.id, name: t.name, art: t.art, flying: isFly,
+    type: t.id, name: t.name, customName: "", art: t.art, flying: isFly,
     foods: t.foods,
-    hunger: 100, fedCount: 0, grown: false, alive: true,
+    hunger: 100, happiness: 80, cleanliness: 100, energy: 100,
+    fedCount: 0, grown: false, alive: true, poos: 0,
     x, y, facing: 1, eggTaps: 0, hatched: false, busy: false
   };
 }
@@ -946,7 +1137,8 @@ function renderDino(d) {
       '<div class="speech" style="display:none"></div>' +
       '<div class="body"></div>' +
       '<div class="name-tag"></div>' +
-      '<div class="hearts"></div>';
+      '<div class="hearts"></div>' +
+      '<div class="mood"></div>';
     el.addEventListener("pointerdown", ev => tapDino(d, ev));
     dinosLayer.appendChild(el);
   }
@@ -971,16 +1163,29 @@ function renderDino(d) {
     body.innerHTML = DINO_ART[t.art];
     body.style.filter = "grayscale(1)";
   }
-  el.querySelector(".name-tag").textContent = d.hatched ? (d.name + (d.grown ? " 💪" : " 🐣")) : "🥚 " + d.name;
+  el.querySelector(".name-tag").textContent = d.hatched ? ((d.customName || d.name) + (d.grown ? " 💪" : " 🐣")) : "🥚 " + d.name;
   el.querySelector(".hearts").textContent = !d.hatched ? "" :
     d.alive ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔") : "🕊️";
+  // mood bubble: shows most urgent need
+  const mood = el.querySelector(".mood");
+  if (mood) mood.textContent = moodIcon(d);
   return el;
+}
+
+function moodIcon(d) {
+  if (!d.hunger || !d.hatched) return "";
+  if (d.poos > 0 || d.cleanliness < 35) return "💩";
+  if (d.hunger < 30) return "🍽️";
+  if (d.happiness < 30) return "😢";
+  if (d.happiness > 75 && d.cleanliness > 70) return "😊";
+  return "";
 }
 
 function renderAll() {
   dinosLayer.innerHTML = "";
   dinos.forEach(d => renderDino(d));
   dinoCountEl.textContent = dinos.filter(d => d.alive).length + " dinos";
+  renderGraves();
 }
 
 function updateHearts(d) {
@@ -990,6 +1195,8 @@ function updateHearts(d) {
     ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔") : "🕊️";
   el.classList.toggle("hungry", d.alive && d.hunger < 45 && d.hatched);
   el.classList.toggle("sad", d.alive && d.hunger < 25 && d.hatched);
+  const mood = el.querySelector(".mood");
+  if (mood) mood.textContent = moodIcon(d);
 }
 
 /* ---------------- Hatching ---------------- */
@@ -1008,11 +1215,51 @@ function eggTap(d, ev) {
     roarSound();
     setTimeout(() => {
       renderDino(d);
-      bubble(dinoEl(d), "POP! Hi, I'm " + t.name + "! 🎉");
+      bubble(dinoEl(d), "POP! 🎉");
+      promptName(d);
     }, 60);
-    speak("Pop! Hello! I am " + t.name + "!");
+    speak("Pop! It hatched! What should we call it?");
   }
 }
+
+/* ---------------- Naming ---------------- */
+const nameOverlay = document.getElementById("name-overlay");
+const nameInput = document.getElementById("name-input");
+const nameChoices = document.querySelector(".name-choices");
+
+function promptName(d) {
+  namingDino = d;
+  const t = DINO_TYPES.find(x => x.id === d.type);
+  document.querySelector("#name-box .nb-art").innerHTML = DINO_ART[t.art];
+  // suggest 4 random kid-friendly names
+  const picks = [...NAME_IDEAS].sort(() => Math.random() - .5).slice(0, 4);
+  nameChoices.innerHTML = "";
+  picks.forEach(p => {
+    const chip = document.createElement("button");
+    chip.className = "name-chip";
+    chip.textContent = p;
+    chip.addEventListener("click", () => { nameInput.value = p; nameInput.focus(); });
+    nameChoices.appendChild(chip);
+  });
+  nameInput.value = "";
+  nameOverlay.classList.add("open");
+  setTimeout(() => nameInput.focus(), 100);
+}
+function confirmName() {
+  if (!namingDino) return;
+  const t = DINO_TYPES.find(x => x.id === namingDino.type);
+  const raw = nameInput.value.trim();
+  namingDino.customName = raw || t.name;
+  nameOverlay.classList.remove("open");
+  happySound(); giggle();
+  const d = namingDino;
+  namingDino = null;
+  renderDino(d);
+  bubble(dinoEl(d), "Hi! I'm " + (d.customName || d.name) + "! 💚");
+  speak("Hi! I am " + (d.customName || d.name) + "!");
+}
+document.getElementById("name-ok").addEventListener("click", confirmName);
+nameInput.addEventListener("keydown", ev => { if (ev.key === "Enter") confirmName(); });
 
 /* ---------------- Tap a dino ---------------- */
 function tapDino(d, ev) {
@@ -1024,13 +1271,78 @@ function tapDino(d, ev) {
     feedDino(d, selectedFood, ev.clientX, ev.clientY);
     return;
   }
+  // tap opens the status card so kids can check hunger / happy / poo levels
+  if (statusDino === d) { closeStatus(); return; }
+  openStatus(d);
   const t = DINO_TYPES.find(x => x.id === d.type);
   const say = t.says[Math.floor(Math.random() * t.says.length)];
   if (d.flying) squawkSound(); else roarSound();
-  speak("RAWR! " + say);
+  speak(say);
   bubble(dinoEl(d), say);
   popEmoji(ev.clientX, ev.clientY, "💫");
 }
+
+/* ---------------- Status card ---------------- */
+const statusCard = document.getElementById("status-card");
+
+function meterRows(d) {
+  return [
+    { icon: "🍖", label: "Hunger", v: d.hunger, cls: "hunger", word: hungerWord(d.hunger) },
+    { icon: "😊", label: "Happy",  v: d.happiness, cls: "happy",  word: moodWord(d.happiness) },
+    { icon: "🛁", label: "Clean",  v: d.cleanliness, cls: "clean", word: cleanWord(d) },
+    { icon: "⚡", label: "Energy", v: d.energy, cls: "energy", word: d.energy > 70 ? "Zoomy" : d.energy > 35 ? "OK" : "Tired" }
+  ];
+}
+function hungerWord(v) { return v > 70 ? "Full" : v > 45 ? "Peckish" : v > 25 ? "Hungry" : "Starving!"; }
+function moodWord(v)   { return v > 70 ? "Happy!" : v > 45 ? "OK" : v > 25 ? "Sad" : "Very sad"; }
+function cleanWord(d)  { return d.poos > 0 ? "Poopy! 💩" : d.cleanliness > 70 ? "Sparkly" : d.cleanliness > 40 ? "Dusty" : "Stinky!"; }
+
+function openStatus(d) {
+  statusDino = d;
+  const t = DINO_TYPES.find(x => x.id === d.type);
+  statusCard.querySelector(".sc-art").innerHTML = DINO_ART[t.art];
+  statusCard.querySelector(".sc-name").textContent = d.customName || d.name;
+  statusCard.querySelector(".sc-sub").textContent =
+    t.name + " • " + (d.grown ? "grown-up 💪" : "baby 🐣") + (d.poos > 0 ? " • pooped 💩" : "");
+  statusCard.querySelector(".sc-meters").innerHTML = meterRows(d).map(m => `
+    <div class="meter-row">
+      <span class="mi">${m.icon}</span><span class="ml">${m.label}</span>
+      <div class="meter"><div class="fill ${m.cls}" style="width:${Math.max(0, Math.min(100, m.v))}%"></div></div>
+      <span class="mv">${m.word}</span>
+    </div>`).join("");
+  statusCard.classList.add("open");
+}
+function refreshStatus() {
+  if (statusDino && statusDino.alive) openStatus(statusDino);
+}
+function closeStatus() {
+  statusCard.classList.remove("open");
+  statusDino = null;
+}
+statusCard.querySelector(".sc-close").addEventListener("click", closeStatus);
+
+statusCard.querySelectorAll(".sc-actions button").forEach(btn => {
+  btn.addEventListener("click", ev => {
+    ev.stopPropagation();
+    if (!statusDino) return;
+    const d = statusDino;
+    const act = btn.dataset.act;
+    if (act === "feed") {
+      toast("Pick a food 🍖🥬 below, then tap " + (d.customName || d.name) + "!");
+      closeStatus();
+    } else if (act === "bath") {
+      giveBath(d);
+      refreshStatus();
+    } else if (act === "play") {
+      const free = ATTRACTIONS.filter(a => !a.busyEl);
+      if (free.length) { closeStatus(); sendDinoToPlay(free[Math.floor(Math.random() * free.length)]); }
+      else toast("All playground spots are busy! ⏳");
+    } else if (act === "info") {
+      closeStatus();
+      showInfo(d.type);
+    }
+  });
+});
 
 /* ---------------- Feeding ---------------- */
 function feedDino(d, foodId, x, y) {
@@ -1038,6 +1350,7 @@ function feedDino(d, foodId, x, y) {
   const el = dinoEl(d);
   if (d.foods.includes(foodId)) {
     d.hunger = Math.min(100, d.hunger + 18);
+    d.happiness = Math.min(100, d.happiness + 10);
     d.fedCount++;
     munchSound(); happySound();
     popEmoji(x, y - 20, FOODS.find(f => f.id === foodId).emoji);
@@ -1054,12 +1367,116 @@ function feedDino(d, foodId, x, y) {
     }
   } else {
     sadSound();
+    d.happiness = Math.max(0, d.happiness - 4);
     popEmoji(x, y - 20, "🙅");
     bubble(el, "Yuck! I eat " + foodLabel(t.foods) + "!");
     speak("Yuck! I like " + foodLabel(t.foods) + " better!");
   }
   updateHearts(d);
+  refreshStatus();
   clearFoodSelection();
+}
+
+/* ---------------- Poo & bath ---------------- */
+const POO_SVG = `
+<svg viewBox="0 0 60 50">
+  <path d="M30 12 Q40 12 40 22 Q40 28 34 28 Q38 34 30 34 Q22 34 26 28 Q20 28 20 22 Q20 12 30 12Z" fill="#8d6e63"/>
+  <ellipse cx="30" cy="38" rx="17" ry="9" fill="#795548"/>
+  <ellipse cx="30" cy="36" rx="10" ry="4" fill="#a1887f"/>
+  <circle cx="27" cy="18" r="2.5" fill="#fff" opacity=".35"/>
+</svg>`;
+
+function spawnPoo(d) {
+  const el = dinoEl(d);
+  if (!el) return;
+  const p = document.createElement("div");
+  p.className = "poo";
+  const rect = worldEl.getBoundingClientRect();
+  const px = Math.max(6, Math.min(rect.width - 60, d.x + artWidth(d) * 0.7));
+  const py = d.flying ? rect.height * 0.85 : d.y + artWidth(d) * 0.75;
+  p.style.left = px + "px";
+  p.style.top = py + "px";
+  p.innerHTML = POO_SVG + '<div class="stink">💨</div>';
+  p.addEventListener("pointerdown", ev => {
+    ev.stopPropagation();
+    cleanPoo(px, py);
+  });
+  dinosLayer.appendChild(p);
+  d.poos++;
+  applyCleanliness(d);
+}
+
+function cleanPoo(px, py) {
+  // remove the tapped pile
+  const piles = document.querySelectorAll(".poo");
+  piles.forEach(p => {
+    const r = p.getBoundingClientRect();
+    const wr = worldEl.getBoundingClientRect();
+    const wx = r.x - wr.x, wy = r.y - wr.y;
+    if (Math.abs(wx - px) < 50 && Math.abs(wy - py) < 50) p.remove();
+  });
+  // any dino near the cleaned spot gets cleaner
+  dinos.forEach(d => {
+    if (d.alive && d.poos > 0) {
+      d.poos--;
+      applyCleanliness(d);
+      updateHearts(d);
+      refreshStatus();
+    }
+  });
+  beep(400, .08, "square", 0, .12);
+  popEmoji(px + 22, py, "🧹✨");
+  toast("Poop cleaned! 🧹 So fresh!");
+}
+
+function applyCleanliness(d) {
+  d.cleanliness = Math.max(0, 100 - d.poos * POO_LEVEL);
+  const el = dinoEl(d);
+  if (el) {
+    el.classList.toggle("dirty", d.poos > 0);
+    const mood = el.querySelector(".mood");
+    if (mood) mood.textContent = moodIcon(d);
+  }
+}
+
+function giveBath(d) {
+  if (!d.alive) return;
+  d.cleanliness = 100;
+  d.poos = 0;
+  d.happiness = Math.min(100, d.happiness + 15);
+  // sweep away any poo piles
+  document.querySelectorAll(".poo").forEach(p => p.remove());
+  dinos.forEach(x => { if (x.alive && x !== d) { x.poos = 0; x.cleanliness = 100; applyCleanliness(x); } });
+  splashSound(); happySound();
+  bathFx(d);
+  bubble(dinoEl(d), "Squeaky clean! 🛁✨");
+  speak("Ahh, squeaky clean!");
+  const el = dinoEl(d);
+  if (el) el.classList.remove("dirty");
+  renderDino(d);
+  refreshStatus();
+}
+
+function bathFx(d) {
+  const el = dinoEl(d);
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const b = document.createElement("div");
+    b.className = "bubble-fx";
+    b.textContent = Math.random() < .6 ? "🫧" : "✨";
+    b.style.left = (r.x + Math.random() * r.width) + "px";
+    b.style.top = (r.y + Math.random() * r.height * .7) + "px";
+    b.style.animationDelay = (i * 0.12) + "s";
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1500 + i * 120);
+  }
+  const ring = document.createElement("div");
+  ring.className = "soap-ring";
+  ring.style.left = (r.x + r.width / 2) + "px";
+  ring.style.top = (r.y + r.height / 2) + "px";
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 1100);
 }
 function foodLabel(foodIds) {
   return foodIds.map(id => FOODS.find(f => f.id === id).emoji + " " + FOODS.find(f => f.id === id).name).join(" or ");
@@ -1132,9 +1549,13 @@ function sendDinoToPlay(at) {
     else if (at.id === "swing") { giggle(); fxAt(at, "💭"); }
     else if (at.id === "trampoline") { boingSound(); setTimeout(boingSound, 500); setTimeout(boingSound, 1000); fxAt(at, "⭐"); }
     else if (at.id === "ballpit") { boingSound(); setTimeout(giggle, 400); fxAt(at, "🔴"); }
-    // happiness boost
+    else if (at.id === "bath") { splashSound(); giveBathBubbles(d); fxAt(at, "🫧"); }
+    // happiness + energy from playing
+    d.happiness = Math.min(100, d.happiness + 25);
+    d.energy = Math.max(0, d.energy - 10);
     d.hunger = Math.min(100, d.hunger + 8);
     updateHearts(d);
+    refreshStatus();
 
     // done after ~4.5s
     setTimeout(() => {
@@ -1150,7 +1571,20 @@ function sendDinoToPlay(at) {
   }, 1400);
 }
 function playClass(atId) {
-  return { pool: "splash", slide: "slidey", swing: "swaying", trampoline: "bouncing", ballpit: "balling" }[atId];
+  return { pool: "splash", slide: "slidey", swing: "swaying", trampoline: "bouncing", ballpit: "balling", bath: "splash" }[atId];
+}
+
+/* the bath attraction cleans the dino while it plays */
+function giveBathBubbles(d) {
+  d.cleanliness = 100;
+  d.poos = 0;
+  document.querySelectorAll(".poo").forEach(p => p.remove());
+  d.happiness = Math.min(100, d.happiness + 15);
+  bathFx(d);
+  const el = dinoEl(d);
+  if (el) el.classList.remove("dirty");
+  applyCleanliness(d);
+  refreshStatus();
 }
 
 /* ---------------- Lifecycle loop ---------------- */
@@ -1158,28 +1592,100 @@ setInterval(() => {
   dinos.forEach(d => {
     if (!d.alive || !d.hatched || d.busy) return;
     d.hunger -= HUNGER_DECAY;
+    // happiness follows hunger and cleanliness
+    const targetHappy = Math.max(0, (d.hunger - 20) * 0.9) * (d.cleanliness > 50 ? 1 : 0.6);
+    d.happiness = Math.max(0, d.happiness - (d.happiness > targetHappy ? 1.2 : 0));
+    // digestion: fed dinos eventually poo
+    if (d.hunger < 96 && d.fedCount > 0 && d.poos < 4 && Math.random() < POO_CHANCE) {
+      spawnPoo(d);
+      if (d.poos === 1) {
+        const el = dinoEl(d);
+        if (el) bubble(el, "Oops! I poo-pooed… 💩");
+      }
+    }
     if (d.hunger <= 0) {
       d.alive = false;
       sadSound();
       const el = dinoEl(d);
-      if (el) bubble(el, "Bye-bye… flying to dino heaven 🕊️");
-      speak("Oh no! " + d.name + " was too hungry and flew away to dino heaven.");
+      if (el) bubble(el, "Bye-bye… 🕊️");
+      speak("Oh no! " + (d.customName || d.name) + " flew away to the memorial garden.");
+      addToGraveyard(d);
       setTimeout(() => { if (!d.alive) removeDino(d.uid); }, 6000);
       renderAll();
+      renderGraves();
     } else if (d.hunger < 25 && Math.random() < .5) {
       const el = dinoEl(d);
       if (el) bubble(el, "I'm hungry! 🍽️");
-      speak(d.name + " is hungry!");
+      speak((d.customName || d.name) + " is hungry!");
     }
     updateHearts(d);
+    applyCleanliness(d);
   });
+  refreshStatus();
 }, HUNGER_TICK_MS);
+
+/* ---------------- Graveyard ---------------- */
+const GRAVE_SVG = `
+<svg viewBox="0 0 70 80">
+  <path d="M18 30 Q18 8 35 8 Q52 8 52 30 L52 66 L18 66Z" fill="#b0bec5" stroke="#78909c" stroke-width="3"/>
+  <path d="M8 66 L62 66 L62 74 L8 74Z" fill="#8d6e63" stroke="#6d4c41" stroke-width="3"/>
+  <path d="M28 34 Q35 30 35 36 Q35 44 28 44 Q30 38 28 34Z" fill="none" stroke="#546e7a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M35 24 L35 52 M27 32 Q35 26 43 32" fill="none" stroke="#546e7a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M14 30 Q10 18 20 14" fill="none" stroke="#81c784" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="56" cy="24" r="6" fill="#e57373"/><circle cx="58" cy="22" r="2" fill="#fff" opacity=".6"/>
+</svg>`;
+
+function addToGraveyard(d) {
+  graves.push({ name: d.customName || d.name, type: d.type, grown: d.grown, ts: Date.now() });
+  renderGraves();
+}
+
+function renderGraves() {
+  document.querySelectorAll(".grave").forEach(g => g.remove());
+  const rect = worldEl.getBoundingClientRect();
+  // graves go in a quiet patch on the left side of the map
+  const baseX = 4, baseY = rect.height - 190;
+  graves.slice(-6).forEach((g, i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    const gx = baseX + col * 78;
+    const gy = baseY - row * 80;
+    const el = document.createElement("div");
+    el.className = "grave";
+    el.style.left = gx + "px";
+    el.style.top = gy + "px";
+    el.innerHTML = '<div class="stone">' + GRAVE_SVG + '</div><div class="gname">🕊️ ' + g.name + "</div>";
+    el.addEventListener("pointerdown", ev => {
+      ev.stopPropagation();
+      speak(g.name + " is resting in the memorial garden.");
+      toast("🕊️ " + g.name + " is sleeping peacefully. Tap flowers to remember them!");
+      const t = DINO_TYPES.find(x => x.id === g.type);
+      popEmoji(ev.clientX, ev.clientY, "🌸");
+    });
+    dinosLayer.appendChild(el);
+  });
+  const gc = document.getElementById("grave-count");
+  gc.textContent = "🪦 " + graves.length + (graves.length === 1 ? " memorial" : " memorials");
+}
+
+document.getElementById("btn-grave").addEventListener("click", () => {
+  if (!graves.length) { toast("No dinos in the memorial garden yet 🕊️"); return; }
+  const rect = worldEl.getBoundingClientRect();
+  const g = document.querySelector(".grave");
+  if (g) {
+    const r = g.getBoundingClientRect();
+    const wr = worldEl.getBoundingClientRect();
+    popEmoji(r.x + 20, r.y, "🌸");
+  }
+  toast("🪦 The memorial garden — " + graves.map(g => g.name).join(", "));
+  speak("This is the memorial garden. " + graves.map(g => g.name).join(", ") + " are resting here.");
+});
 
 function removeDino(uid) {
   const el = document.querySelector('[data-uid="' + uid + '"]');
   if (el) el.remove();
   dinos = dinos.filter(d => d.uid !== uid);
   dinoCountEl.textContent = dinos.filter(d => d.alive).length + " dinos";
+  if (statusDino && statusDino.uid === uid) closeStatus();
 }
 
 /* ---------------- Info panel ---------------- */
@@ -1299,8 +1805,11 @@ function clearFoodSelection() {
   });
 }
 document.addEventListener("pointerdown", ev => {
-  if (!ev.target.closest("#food-tray") && !ev.target.closest(".dino") && !ev.target.closest("#info-panel")) {
+  if (!ev.target.closest("#food-tray") && !ev.target.closest(".dino") && !ev.target.closest("#info-panel") &&
+      !ev.target.closest("#status-card") && !ev.target.closest(".poo") && !ev.target.closest(".grave") &&
+      !ev.target.closest("#name-overlay")) {
     clearFoodSelection();
+    closeStatus();
   }
 });
 
@@ -1335,11 +1844,12 @@ document.getElementById("help-ok").addEventListener("click", () => {
   startMusic();
 });
 
-/* ---------------- Gentle wandering ---------------- */
+/* ---------------- Gentle wandering + slow energy refill ---------------- */
 setInterval(() => {
   const rect = worldEl.getBoundingClientRect();
   dinos.forEach(d => {
     if (!d.alive || !d.hatched || d.busy) return;
+    d.energy = Math.min(100, d.energy + 2); // resting while wandering
     const dx = (Math.random() - .5) * (d.flying ? 150 : 95);
     const dy = (Math.random() - .5) * (d.flying ? 60 : 14);
     const nx = d.x + dx;
