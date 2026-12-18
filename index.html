@@ -10,108 +10,173 @@
   html, body { height:100%; overflow:hidden; }
   body {
     font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Baloo 2", cursive, sans-serif;
-    background: linear-gradient(180deg, #aee3ff 0%, #cdeeff 45%, #eaffd0 46%, #b8e986 100%);
     touch-action: manipulation;
   }
 
   /* ============ TOP BAR ============ */
   #topbar {
-    position:fixed; top:0; left:0; right:0; height:58px; z-index:50;
+    position:fixed; top:0; left:0; right:0; height:60px; z-index:100;
     display:flex; align-items:center; gap:8px; padding:0 12px;
-    background:rgba(255,255,255,.85); backdrop-filter:blur(6px);
-    box-shadow:0 3px 10px rgba(0,0,0,.12); flex-wrap:wrap;
+    background:linear-gradient(#fffde7,#fff59d);
+    box-shadow:0 3px 10px rgba(0,0,0,.15); flex-wrap:wrap;
   }
-  #topbar h1 { font-size:22px; color:#2e7d32; white-space:nowrap; }
+  #topbar .logo { width:42px; height:42px; }
+  #topbar h1 { font-size:24px; color:#2e7d32; white-space:nowrap; text-shadow:1px 1px 0 #fff; }
   .tb-btn {
-    border:none; border-radius:14px; padding:8px 14px; font-size:16px; cursor:pointer;
-    font-family:inherit; box-shadow:0 3px 0 rgba(0,0,0,.15); transition:transform .05s;
+    border:none; border-radius:14px; padding:9px 15px; font-size:16px; cursor:pointer;
+    font-family:inherit; box-shadow:0 3px 0 rgba(0,0,0,.18); transition:transform .05s;
     display:flex; align-items:center; gap:6px; color:#fff;
   }
-  .tb-btn:active { transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.15); }
+  .tb-btn:active { transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.18); }
   #btn-hatch { background:linear-gradient(#ffb74d,#f57c00); }
-  #btn-help  { background:linear-gradient(#64b5f6,#1976d2); margin-left:auto; }
+  #btn-music { background:linear-gradient(#f06292,#c2185b); }
   #btn-sound { background:linear-gradient(#ba68c8,#7b1fa2); }
+  #btn-help  { background:linear-gradient(#64b5f6,#1976d2); margin-left:auto; }
+  #btn-music.off, #btn-sound.off { filter:grayscale(1) brightness(.8); }
   #dino-count { font-size:15px; color:#5d4037; font-weight:bold; white-space:nowrap; }
 
-  /* ============ WORLD ============ */
-  #world {
-    position:fixed; inset:0; overflow:hidden; margin-top:58px;
+  /* ============ WORLD / SCENERY ============ */
+  #world { position:fixed; inset:0; overflow:hidden; margin-top:60px;
+    background:linear-gradient(180deg,#7ec8f7 0%,#aee6ff 38%,#d4f0ff 50%,#c3ef8b 52%,#94d05c 62%,#6fae3f 100%);
   }
-  /* scenery */
-  .cloud { position:absolute; opacity:.95; pointer-events:none; z-index:1; }
   .sun {
-    position:absolute; top:14px; right:20px; width:80px; height:80px; border-radius:50%;
-    background:radial-gradient(circle,#ffe082,#ffca28); box-shadow:0 0 60px 20px rgba(255,214,64,.55);
-    pointer-events:none; z-index:1;
+    position:absolute; top:26px; right:56px; width:110px; height:110px; z-index:1; pointer-events:none;
   }
-  .mountain { position:absolute; bottom:40%; pointer-events:none; z-index:0; }
-  .cave {
-    position:absolute; bottom:42%; right:3%; width:140px; height:90px; z-index:1;
-    background:radial-gradient(ellipse at 50% 100%, #5d4037 60%, #4e342e 100%);
-    border-radius:70px 70px 0 0; pointer-events:none;
-  }
-  .cave::after {
-    content:""; position:absolute; left:50%; bottom:0; transform:translateX(-50%);
-    width:90px; height:55px; background:#26160f; border-radius:45px 45px 0 0;
-  }
-  .volcano {
-    position:absolute; bottom:42%; left:2%; z-index:1; pointer-events:none;
-  }
-  .tree { position:absolute; bottom:40%; pointer-events:none; z-index:1; }
+  .sun .rays { position:absolute; inset:-30px; animation:spin 26s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
 
-  /* ground line */
-  #ground-band {
-    position:absolute; top:46%; left:0; right:0; bottom:0; z-index:0; pointer-events:none;
-    background:linear-gradient(180deg, #94d05c 0%, #7cb342 60%, #689f38 100%);
+  .cloud { position:absolute; z-index:2; pointer-events:none; animation:drift linear infinite; }
+  @keyframes drift {
+    from { transform:translateX(-260px); }
+    to   { transform:translateX(120vw); }
   }
-  #pond {
-    position:absolute; bottom:12%; left:8%; width:150px; height:60px; z-index:1;
-    background:radial-gradient(ellipse at center, #4fc3f7 55%, #29b6f6 80%, #0288d1 100%);
-    border-radius:50%; pointer-events:none; opacity:.9;
+  .mountains { position:absolute; bottom:47%; left:0; width:100%; z-index:3; pointer-events:none; }
+
+  .butterfly { position:absolute; z-index:4; pointer-events:none; animation:flit 9s ease-in-out infinite; }
+  @keyframes flit {
+    0%   { transform:translate(0,0) }
+    25%  { transform:translate(70px,-30px) }
+    50%  { transform:translate(150px,10px) }
+    75%  { transform:translate(80px,40px) }
+    100% { transform:translate(0,0) }
   }
+
+  #ground-deco { position:absolute; inset:52% 0 0 0; z-index:5; pointer-events:none; }
+  .flower { position:absolute; font-size:22px; animation:sway 3s ease-in-out infinite; }
+  @keyframes sway { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
+
+  /* winding path connecting the playground */
+  #path-svg { position:absolute; inset:0; z-index:6; pointer-events:none; width:100%; height:100%; }
+
+  /* ============ PLAYGROUND ATTRACTIONS ============ */
+  .attraction {
+    position:absolute; z-index:30; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center;
+    transition:transform .15s;
+  }
+  .attraction:active { transform:scale(1.05); }
+  .attraction .art { position:relative; width:100%; }
+  .attraction .art svg { width:100%; height:auto; display:block; filter:drop-shadow(0 8px 6px rgba(0,0,0,.18)); }
+  .attraction .label {
+    margin-top:-6px; background:#fff; border:3px solid #f57c00; border-radius:14px;
+    padding:3px 10px; font-size:14px; font-weight:bold; color:#e65100; white-space:nowrap;
+    box-shadow:0 3px 6px rgba(0,0,0,.2); animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .attraction .busy-label { background:#e8f5e9; border-color:#43a047; color:#2e7d32; }
+
+  /* attraction animations while a dino plays */
+  .attraction.busy .wave { animation:wavemove 1s ease-in-out infinite; }
+  @keyframes wavemove { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-8px)} }
+  .attraction.busy .ball { animation:ballpop .45s ease-in-out infinite alternate; }
+  @keyframes ballpop { from{transform:translateY(0)} to{transform:translateY(-12px)} }
+  .attraction.busy .seat { animation:seatpush 2s ease-in-out infinite; }
+  @keyframes seatpush { 0%,100%{transform:rotate(-24deg)} 50%{transform:rotate(24deg)} }
+
+  .fx { position:absolute; z-index:200; pointer-events:none; font-size:26px;
+    animation:fxpop 1.1s ease-out forwards; }
+  @keyframes fxpop { to { transform:translate(-50%,-150px) scale(1.4); opacity:0; } }
+  .ripple-ring {
+    position:absolute; border:5px solid #fff; border-radius:50%; z-index:199;
+    pointer-events:none; transform:translate(-50%,-50%); animation:ringgrow 1s ease-out forwards;
+  }
+  @keyframes ringgrow { to { width:110px; height:40px; opacity:0; } }
 
   /* ============ DINOS ============ */
   .dino {
-    position:absolute; z-index:10; width:110px; cursor:pointer;
+    position:absolute; z-index:60; cursor:pointer;
     display:flex; flex-direction:column; align-items:center;
-    transition:transform .15s; will-change:left, top;
-    animation:dinoBob 2.2s ease-in-out infinite;
+    will-change:left, top;
   }
-  .dino:active { transform:scale(1.1); }
-  @keyframes dinoBob { 0%,100%{margin-top:0} 50%{margin-top:-5px} }
-  .dino .emoji { font-size:64px; line-height:1; filter:drop-shadow(0 6px 4px rgba(0,0,0,.25)); }
-  .dino.flying { animation:flyPath 3.5s ease-in-out infinite; z-index:12; }
-  @keyframes flyPath {
-    0%,100% { margin-top:-24px }
-    50%     { margin-top:-56px }
-  }
+  .dino .body { position:relative; animation:bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{margin-top:0} 50%{margin-top:-7px} }
+  .dino .body svg { display:block; filter:drop-shadow(0 10px 6px rgba(0,0,0,.22)); }
+  .dino.flying .body { animation:flybob 1.6s ease-in-out infinite; }
+  @keyframes flybob { 0%,100%{margin-top:-18px} 50%{margin-top:-46px} }
+
+  /* living SVG parts */
+  .eye { animation:blink 4.2s infinite; transform-origin:center; transform-box:fill-box; }
+  @keyframes blink { 0%,94%,100%{transform:scaleY(1)} 96%{transform:scaleY(.08)} }
+  .dino.flying .wing { animation:flap .55s ease-in-out infinite; transform-origin:top center; transform-box:fill-box; }
+  @keyframes flap { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.45)} }
+  .dino.walking .body { animation:walkwobble .5s ease-in-out infinite; }
+  @keyframes walkwobble { 0%,100%{transform:rotate(-2.5deg)} 50%{transform:rotate(2.5deg)} }
+
   .dino .name-tag {
-    margin-top:2px; background:rgba(255,255,255,.92); border-radius:10px; padding:2px 10px;
-    font-size:14px; font-weight:bold; color:#4e342e; box-shadow:0 2px 4px rgba(0,0,0,.15);
+    margin-top:2px; background:rgba(255,255,255,.94); border:2px solid #f9a825; border-radius:12px;
+    padding:2px 12px; font-size:15px; font-weight:bold; color:#4e342e; box-shadow:0 2px 5px rgba(0,0,0,.2);
   }
-  .dino .hearts { font-size:14px; line-height:1; min-height:16px; }
-  .dino.hungry .emoji { animation:hungryShake .5s infinite; }
-  @keyframes hungryShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-6deg)} 75%{transform:rotate(6deg)} }
-  .dino.sad .emoji { filter:grayscale(.6) drop-shadow(0 6px 4px rgba(0,0,0,.25)); }
-  .dino.dead { animation:none; filter:grayscale(1); opacity:.55; }
-  .dino.dead .emoji { transform:rotate(90deg); }
+  .dino .hearts { font-size:17px; line-height:1.1; min-height:19px; }
+  .dino.hungry .body { animation:hungryshake .5s infinite; }
+  @keyframes hungryshake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-4deg)} 75%{transform:rotate(4deg)} }
+  .dino.sad .body svg { filter:grayscale(.55) drop-shadow(0 10px 6px rgba(0,0,0,.22)); }
+  .dino.dead { animation:none; filter:grayscale(1); opacity:.5; }
   .speech {
-    position:absolute; top:-34px; left:50%; transform:translateX(-50%);
+    position:absolute; top:-40px; left:50%; transform:translateX(-50%);
     background:#fff; border:3px solid #7b1fa2; color:#4e342e; border-radius:14px;
-    padding:4px 10px; font-size:14px; font-weight:bold; white-space:nowrap;
-    z-index:20; pointer-events:none;
+    padding:4px 12px; font-size:15px; font-weight:bold; white-space:nowrap;
+    z-index:80; pointer-events:none; box-shadow:0 3px 8px rgba(0,0,0,.2);
   }
-  .ripple { position:fixed; border:6px solid #fff; border-radius:50%; opacity:.8;
-    transform:translate(-50%,-50%); animation:rip .5s ease-out forwards; pointer-events:none; z-index:40; }
-  @keyframes rip { to { width:80px; height:80px; opacity:0; } }
-  .pop { position:fixed; transform:translate(-50%,-50%); font-size:30px; z-index:60;
-    animation:popUp .8s ease-out forwards; pointer-events:none; }
-  @keyframes popUp { to { transform:translate(-50%,-160%); opacity:0; } }
+  .pop { position:fixed; transform:translate(-50%,-50%); font-size:34px; z-index:210;
+    animation:popUp .9s ease-out forwards; pointer-events:none; }
+  @keyframes popUp { to { transform:translate(-50%,-170%); opacity:0; } }
+
+  /* egg */
+  .egg { animation:eggwobble 1.4s ease-in-out infinite; }
+  @keyframes eggwobble { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+  .egg.tapped { animation:egghop .3s; }
+  @keyframes egghop { 50%{transform:scale(1.15)} }
+
+  /* dino PLAY animations at attractions */
+  .dino.playing { z-index:150; }
+  .dino.playing .body { animation:none; }
+  .dino.play-splash .body { animation:poolbob 1s ease-in-out infinite; }
+  @keyframes poolbob { 0%,100%{margin-top:0} 50%{margin-top:16px} }
+  .dino.play-slidey .body { animation:slideride 1.6s ease-in-out infinite; }
+  @keyframes slideride {
+    0%   { transform:translate(0,-46px) rotate(-14deg); }
+    55%  { transform:translate(34px,26px) rotate(12deg); }
+    100% { transform:translate(0,-46px) rotate(-14deg); }
+  }
+  .dino.play-swaying .body { animation:swingplay 1.5s ease-in-out infinite; transform-origin:50% -110px; }
+  @keyframes swingplay {
+    0%,100% { transform:rotate(-26deg); }
+    50%     { transform:rotate(26deg); }
+  }
+  .dino.play-bouncing .body { animation:trampbounce .8s ease-in-out infinite; }
+  @keyframes trampbounce {
+    0%,100% { transform:translateY(0) scaleY(1); }
+    25%     { transform:translateY(6px) scaleY(.88); }
+    50%     { transform:translateY(-64px) scaleY(1.08); }
+    75%     { transform:translateY(6px) scaleY(.9); }
+  }
+  .dino.play-balling .body { animation:ballbounce .5s ease-in-out infinite alternate; }
+  @keyframes ballbounce { from{transform:translateY(0)} to{transform:translateY(-26px)} }
 
   /* ============ SIDE INFO PANEL ============ */
   #info-panel {
-    position:fixed; top:58px; right:0; bottom:0; width:330px; max-width:85vw; z-index:45;
-    background:rgba(255,249,231,.97); box-shadow:-4px 0 18px rgba(0,0,0,.18);
+    position:fixed; top:60px; right:0; bottom:0; width:330px; max-width:85vw; z-index:120;
+    background:rgba(255,249,231,.97); box-shadow:-4px 0 18px rgba(0,0,0,.2);
     transform:translateX(105%); transition:transform .25s ease; padding:16px;
     overflow-y:auto; border-left:6px solid #66bb6a;
   }
@@ -122,63 +187,64 @@
     position:absolute; top:8px; right:8px; width:36px; height:36px; border:none; border-radius:50%;
     background:#ef5350; color:#fff; font-size:18px; cursor:pointer; font-family:inherit;
   }
-  .ip-emoji { font-size:64px; text-align:center; margin:6px 0; }
+  .ip-emoji { font-size:58px; text-align:center; margin:6px 0; }
+  .ip-art { width:180px; margin:0 auto; display:block; }
   .ip-fact { font-size:16px; line-height:1.45; color:#4e342e; margin-bottom:10px; }
   .ip-label { font-weight:bold; color:#1565c0; }
   .ip-eat { background:#e8f5e9; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:15px; }
   .ip-do  { background:#e3f2fd; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:15px; }
-  .ip-food { display:inline-block; font-size:22px; margin:2px; }
+  .ip-play { background:#fff3e0; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:15px; }
 
   /* ============ FOOD TRAY ============ */
   #food-tray {
-    position:fixed; left:50%; transform:translateX(-50%); bottom:10px; z-index:55;
-    display:flex; gap:6px; background:rgba(255,255,255,.9); border-radius:20px;
-    padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.2); flex-wrap:wrap; justify-content:center;
-    max-width:96vw;
+    position:fixed; left:50%; transform:translateX(-50%); bottom:10px; z-index:110;
+    display:flex; gap:6px; background:rgba(255,255,255,.92); border-radius:20px;
+    padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.22); flex-wrap:wrap; justify-content:center;
+    max-width:96vw; border:3px solid #aed581;
   }
   .food-btn {
-    width:58px; height:58px; font-size:30px; border:none; border-radius:16px; cursor:pointer;
+    width:60px; height:62px; font-size:30px; border:none; border-radius:16px; cursor:pointer;
     background:linear-gradient(#fff,#f1f8e9); box-shadow:0 4px 0 #c5e1a5; transition:transform .05s;
-    position:relative;
+    position:relative; font-family:inherit;
   }
   .food-btn:active { transform:translateY(4px); box-shadow:none; }
-  .food-btn .fn { position:absolute; bottom:-2px; left:0; right:0; font-size:10px; color:#558b2f; font-weight:bold; }
+  .food-btn .fn { position:absolute; bottom:-1px; left:0; right:0; font-size:10px; color:#558b2f; font-weight:bold; }
 
   /* ============ PICKER MODAL ============ */
   #picker-overlay {
-    position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:70; display:none;
+    position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:130; display:none;
     align-items:center; justify-content:center; padding:16px;
   }
   #picker-overlay.open { display:flex; }
   #picker {
-    background:#fffde7; border-radius:24px; padding:20px; max-width:560px; width:100%;
-    max-height:86vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,.3);
-    border:5px solid #ffb74d;
+    background:#fffde7; border-radius:24px; padding:20px; max-width:600px; width:100%;
+    max-height:86vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,.3); border:5px solid #ffb74d;
   }
   #picker h2 { color:#e65100; font-size:26px; text-align:center; margin-bottom:14px; }
-  .pick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .pick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:10px; }
   .pick-card {
-    background:#fff; border-radius:18px; padding:12px 8px; text-align:center; cursor:pointer;
+    background:#fff; border-radius:18px; padding:10px 8px; text-align:center; cursor:pointer;
     box-shadow:0 4px 0 #ffe0b2; border:3px solid #ffe0b2; transition:transform .08s;
   }
   .pick-card:active { transform:scale(.94); }
   .pick-card:hover { border-color:#ffa726; }
-  .pick-card .pc-emoji { font-size:52px; }
+  .pick-card .pc-art { width:92px; margin:0 auto; }
   .pick-card .pc-name { font-size:16px; font-weight:bold; color:#4e342e; }
   .pick-card .pc-sub { font-size:12px; color:#7b1fa2; font-weight:bold; }
   .pick-card.unavailable { opacity:.35; pointer-events:none; }
   .picker-close { display:block; margin:14px auto 0; border:none; border-radius:16px;
     padding:10px 30px; font-size:18px; background:#ef5350; color:#fff; cursor:pointer; font-family:inherit; }
 
-  /* ============ HELP / WELCOME ============ */
+  /* ============ HELP ============ */
   #help-overlay {
-    position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:80; display:none;
+    position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:140; display:none;
     align-items:center; justify-content:center; padding:16px;
   }
   #help-overlay.open { display:flex; }
   #help-box {
-    background:#fffde7; border-radius:24px; padding:22px; max-width:480px; width:100%;
+    background:#fffde7; border-radius:24px; padding:22px; max-width:520px; width:100%;
     box-shadow:0 10px 40px rgba(0,0,0,.35); border:5px solid #64b5f6; text-align:center;
+    max-height:88vh; overflow-y:auto;
   }
   #help-box h2 { color:#1565c0; font-size:26px; margin-bottom:10px; }
   #help-box p { font-size:17px; color:#4e342e; margin:8px 0; line-height:1.5; }
@@ -188,13 +254,18 @@
     background:linear-gradient(#81c784,#388e3c); color:#fff; cursor:pointer; font-family:inherit;
     box-shadow:0 4px 0 #1b5e20;
   }
+  .toast {
+    position:fixed; bottom:92px; left:50%; transform:translateX(-50%);
+    background:rgba(79,55,48,.92); color:#fff; padding:10px 18px; border-radius:16px;
+    font-size:15px; z-index:125; font-family:inherit; box-shadow:0 4px 12px rgba(0,0,0,.3);
+    pointer-events:none; white-space:nowrap;
+  }
 
   @media (max-width: 720px) {
-    #topbar h1 { font-size:16px; }
+    #topbar h1 { font-size:17px; }
+    #topbar .logo { width:32px; height:32px; }
     #info-panel { width:290px; }
-    .dino { width:88px; }
-    .dino .emoji { font-size:50px; }
-    .dino .name-tag { font-size:12px; }
+    .attraction .label { font-size:11px; }
   }
 </style>
 </head>
@@ -202,28 +273,70 @@
 
 <!-- ======================= TOP BAR ======================= -->
 <div id="topbar">
-  <h1>🦖 Dino World</h1>
+  <svg class="logo" viewBox="0 0 100 100">
+    <ellipse cx="55" cy="62" rx="30" ry="26" fill="#7CB342"/>
+    <path d="M30 68 Q2 62 6 48 Q12 60 32 58Z" fill="#7CB342"/>
+    <ellipse cx="72" cy="34" rx="22" ry="19" fill="#7CB342"/>
+    <circle cx="79" cy="28" r="6" fill="#fff"/><circle cx="81" cy="29" r="3" fill="#333"/>
+    <path d="M62 44 Q70 50 84 40 L84 46 Q70 56 62 48Z" fill="#558B2F"/>
+    <rect x="44" y="78" width="12" height="16" rx="6" fill="#558B2F"/>
+    <rect x="60" y="78" width="12" height="16" rx="6" fill="#7CB342"/>
+  </svg>
+  <h1>Dino World</h1>
   <span id="dino-count">0 dinos</span>
   <button class="tb-btn" id="btn-hatch">🥚 Hatch a Dino!</button>
-  <button class="tb-btn" id="btn-sound" title="Sound on/off">🔊</button>
+  <button class="tb-btn" id="btn-music" title="Music on/off">🎵</button>
+  <button class="tb-btn" id="btn-sound" title="Dino sounds on/off">🔊</button>
   <button class="tb-btn" id="btn-help">❓ Help</button>
 </div>
 
 <!-- ======================= WORLD ======================= -->
 <div id="world">
-  <div class="sun"></div>
-  <div class="cloud" style="top:70px;  left:40px;  font-size:44px;">☁️</div>
-  <div class="cloud" style="top:120px; left:45%;  font-size:34px;">☁️</div>
-  <div class="cloud" style="top:60px;  left:75%;  font-size:40px;">☁️</div>
-  <div class="mountain" style="left:30%; font-size:90px;">⛰️</div>
-  <div class="mountain" style="left:42%; font-size:60px; opacity:.7;">🏔️</div>
-  <div class="volcano" style="font-size:70px;">🌋</div>
-  <div class="cave"></div>
-  <div class="tree" style="left:60%; font-size:55px;">🌳</div>
-  <div class="tree" style="left:70%; font-size:40px;">🌴</div>
-  <div class="tree" style="left:26%; font-size:45px; bottom:44%;">🌲</div>
-  <div id="ground-band"></div>
-  <div id="pond"></div>
+  <div class="sun">
+    <svg viewBox="0 0 140 140">
+      <g class="rays">
+        <g stroke="#ffe082" stroke-width="7" stroke-linecap="round">
+          <line x1="70" y1="4"  x2="70" y2="20"/><line x1="70" y1="120" x2="70" y2="136"/>
+          <line x1="4"  y1="70" x2="20" y2="70"/><line x1="120" y1="70" x2="136" y2="70"/>
+          <line x1="24" y1="24" x2="35" y2="35"/><line x1="105" y1="105" x2="116" y2="116"/>
+          <line x1="116" y1="24" x2="105" y2="35"/><line x1="35" y1="105" x2="24" y2="116"/>
+        </g>
+      </g>
+      <circle cx="70" cy="70" r="34" fill="#ffca28"/>
+      <circle cx="70" cy="70" r="26" fill="#ffe082"/>
+    </svg>
+  </div>
+  <div class="cloud" style="top:26px; font-size:60px; animation-duration:70s;"></div>
+  <div class="cloud" style="top:110px; font-size:38px; animation-duration:95s; animation-delay:-40s;"></div>
+  <div class="cloud" style="top:60px;  font-size:48px; animation-duration:55s; animation-delay:-25s;"></div>
+  <svg class="mountains" viewBox="0 0 1200 180" preserveAspectRatio="none">
+    <path d="M0 180 L120 60 L240 180 L330 90 L430 180 L560 40 L700 180 L800 100 L900 180 L1030 30 L1170 180 L1200 150 L1200 180Z" fill="#8fbf6f"/>
+    <path d="M0 180 L150 90 L300 180 L420 110 L560 180 L720 80 L880 180 L1000 120 L1140 180Z" fill="#7db25c" opacity=".75"/>
+    <path d="M560 40 L585 62 L545 62Z" fill="#fff"/><path d="M1030 30 L1052 52 L1013 52Z" fill="#fff"/>
+  </svg>
+  <div class="butterfly" style="top:220px; left:12%; font-size:26px;">🦋</div>
+  <div class="butterfly" style="top:180px; left:64%; font-size:22px; animation-delay:-4s;">🦋</div>
+
+  <div id="ground-deco">
+    <div class="flower" style="left:6%;  top:36%;">🌷</div>
+    <div class="flower" style="left:20%; top:70%;">🌼</div>
+    <div class="flower" style="left:46%; top:30%;">🌻</div>
+    <div class="flower" style="left:64%; top:74%;">🌷</div>
+    <div class="flower" style="left:82%; top:40%;">🌼</div>
+    <div class="flower" style="left:93%; top:68%;">🌸</div>
+    <div class="flower" style="left:34%; top:82%;">🍄</div>
+    <div style="position:absolute; left:2%; top:10%; font-size:52px;">🌋</div>
+    <div style="position:absolute; right:4%; top:2%; font-size:64px;">🦕</div>
+  </div>
+
+  <svg id="path-svg" preserveAspectRatio="none" viewBox="0 0 1000 400">
+    <path d="M40 330 Q160 220 300 300 T560 260 T800 330 Q900 370 950 300"
+          fill="none" stroke="#e6c98a" stroke-width="46" stroke-linecap="round" opacity=".85"/>
+    <path d="M40 330 Q160 220 300 300 T560 260 T800 330 Q900 370 950 300"
+          fill="none" stroke="#d4af6e" stroke-width="10" stroke-dasharray="4 22" stroke-linecap="round"/>
+  </svg>
+
+  <div id="attractions-layer"></div>
   <div id="dinos-layer"></div>
 </div>
 
@@ -249,112 +362,279 @@
 <div id="help-overlay">
   <div id="help-box">
     <h2>Welcome to Dino World! 🦕</h2>
-    <p class="big">🥚 → 🦖</p>
+    <p class="big">🥚 → 🦖 → 🎉</p>
     <p><b>1.</b> Tap <b>Hatch a Dino</b> and pick an egg!</p>
     <p><b>2.</b> Tap a dino — it talks and roars!</p>
     <p><b>3.</b> Tap a food 🍖🥬 then tap your dino to feed it.</p>
-    <p><b>4.</b> Happy dinos grow BIG! Hungry dinos get sad…
-      and very hungry dinos fly away to dino heaven 🕊️.</p>
-    <p><b>5.</b> Tap the ❓ in a dino's card to learn about it!</p>
+    <p><b>4.</b> Tap the <b>Water Park 🌊, Slide 🛝, Swing, Trampoline or Ball Pit</b>
+       and a dino will run over to play! Playing makes dinos happy.</p>
+    <p><b>5.</b> Feed a dino 5 times and it grows BIG. If a dino gets too hungry…
+      it flies away to dino heaven 🕊️.</p>
+    <p><b>6.</b> Tap the ❓ on a dino to learn all about it!</p>
     <button id="help-ok">Let's Play! 🎉</button>
   </div>
 </div>
 
 <script>
 /* =====================================================================
-   DINO WORLD — a playful dino pet land for little kids
-   Everything is local: no server, no accounts, works offline.
+   DINO WORLD v2 — big cartoon dinos, music, playground map
    ===================================================================== */
+
+/* ---------------- Dino SVG art (hand-drawn, facing right) ------------- */
+function eye(cx, cy, r=10) {
+  return `<g class="eye"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/>
+  <circle cx="${cx+2}" cy="${cy+1}" r="${r*.45}" fill="#2b2b2b"/>
+  <circle cx="${cx+4}" cy="${cy-2}" r="${r*.18}" fill="#fff"/></g>`;
+}
+function blush(cx, cy) {
+  return `<ellipse cx="${cx}" cy="${cy}" rx="7" ry="4" fill="#00000018"/>` +
+         `<ellipse cx="${cx}" cy="${cy}" rx="6" ry="3" fill="#ff8a8044"/>`;
+}
+const smile = (x,y,w=18) => `<path d="M${x} ${y} q${w/2} ${w*.55} ${w} 0" fill="none" stroke="#3e2723" stroke-width="3" stroke-linecap="round"/>`;
+
+const DINO_ART = {
+  "t-rex": `
+  <svg viewBox="0 0 230 190">
+    <defs><linearGradient id="g-trex" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8bc34a"/><stop offset="1" stop-color="#689f38"/></linearGradient></defs>
+    <path d="M78 122 Q6 116 12 96 Q20 112 82 104 Z" fill="#689f38"/>
+    <rect x="70" y="140" width="30" height="40" rx="14" fill="#558b2f"/>
+    <rect x="110" y="140" width="30" height="42" rx="14" fill="#7cb342"/>
+    <ellipse cx="108" cy="112" rx="56" ry="46" fill="url(#g-trex)"/>
+    <ellipse cx="112" cy="128" rx="36" ry="24" fill="#dcedc8"/>
+    <path d="M140 96 q14 6 18 -6" fill="none" stroke="#33691e" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="176" cy="64" rx="46" ry="40" fill="url(#g-trex)"/>
+    <ellipse cx="180" cy="80" rx="30" ry="18" fill="#dcedc8"/>
+    <path d="M148 86 Q186 112 222 82 L224 96 Q188 122 148 98 Z" fill="#558b2f"/>
+    <path d="M166 94 l4 7 4-6 4 7 4-6" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="206" cy="52" r="4" fill="#33691e"/>
+    ${eye(158,50,11)}
+    ${blush(150,70)}
+    <path d="M176 34 q16 8 6 22" fill="#ef5350"/>
+  </svg>`,
+
+  "triceratops": `
+  <svg viewBox="0 0 230 170">
+    <defs><linearGradient id="g-tri" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcc80"/><stop offset="1" stop-color="#fb8c00"/></linearGradient></defs>
+    <path d="M62 108 Q8 100 16 88 Q24 100 66 96 Z" fill="#fb8c00"/>
+    <rect x="66" y="118" width="22" height="42" rx="10" fill="#ef6c00"/>
+    <rect x="146" y="118" width="22" height="42" rx="10" fill="#ef6c00"/>
+    <rect x="96" y="122" width="24" height="38" rx="11" fill="#fb8c00"/>
+    <ellipse cx="108" cy="100" rx="58" ry="42" fill="url(#g-tri)"/>
+    <ellipse cx="110" cy="116" rx="36" ry="22" fill="#ffe0b2"/>
+    <circle cx="176" cy="72" r="40" fill="#f57c00"/>
+    <circle cx="176" cy="72" r="32" fill="#ffb74d"/>
+    <path d="M158 96 Q186 116 214 96 L214 106 Q186 124 158 106 Z" fill="#ffe0b2"/>
+    <path d="M154 44 L146 14 L170 36 Z" fill="#ffe9c4"/>
+    <path d="M196 40 L206 12 L182 34 Z" fill="#ffe9c4"/>
+    <path d="M176 56 L176 28 L186 54 Z" fill="#fff3e0"/>
+    ${eye(164,62,10)}
+    ${smile(160,102,20)}
+    ${blush(154,84)}
+  </svg>`,
+
+  "stegosaurus": `
+  <svg viewBox="0 0 240 175">
+    <defs><linearGradient id="g-steg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fc3f7"/><stop offset="1" stop-color="#0288d1"/></linearGradient></defs>
+    <path d="M60 112 Q4 108 14 92 Q22 106 64 100 Z" fill="#0288d1"/>
+    <path d="M18 94 l-10 -12 6 -2 8 12Z M26 96 l-14 -10 4 -6 10 10Z" fill="#ffee58"/>
+    <rect x="70" y="124" width="22" height="40" rx="10" fill="#0277bd"/>
+    <rect x="150" y="124" width="22" height="40" rx="10" fill="#0277bd"/>
+    <rect x="108" y="128" width="24" height="36" rx="11" fill="#0288d1"/>
+    <ellipse cx="114" cy="106" rx="60" ry="40" fill="url(#g-steg)"/>
+    <ellipse cx="116" cy="120" rx="36" ry="20" fill="#b3e5fc"/>
+    <g fill="#ffb300">
+      <path d="M84 78 q4 -26 -8 -34 q16 2 20 30 Z"/>
+      <path d="M108 68 q4 -30 -8 -40 q18 4 22 38 Z"/>
+      <path d="M134 68 q4 -30 -8 -40 q18 4 22 38 Z"/>
+      <path d="M158 78 q4 -26 -8 -34 q16 2 20 30 Z"/>
+    </g>
+    <ellipse cx="180" cy="98" rx="28" ry="22" fill="url(#g-steg)"/>
+    ${eye(170,90,9)}
+    ${smile(166,110,14)}
+    <path d="M192 88 l10 -3 2 6 -10 3Z" fill="#01579b"/>
+  </svg>`,
+
+  "brontosaurus": `
+  <svg viewBox="0 0 250 210">
+    <defs><linearGradient id="g-bron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ce93d8"/><stop offset="1" stop-color="#8e24aa"/></linearGradient></defs>
+    <path d="M92 150 Q30 146 38 132 Q46 144 94 138 Z" fill="#8e24aa"/>
+    <rect x="86" y="158" width="24" height="44" rx="11" fill="#7b1fa2"/>
+    <rect x="150" y="158" width="24" height="44" rx="11" fill="#7b1fa2"/>
+    <rect x="118" y="164" width="26" height="38" rx="12" fill="#8e24aa"/>
+    <ellipse cx="126" cy="138" rx="62" ry="42" fill="url(#g-bron)"/>
+    <ellipse cx="128" cy="152" rx="38" ry="22" fill="#f3e5f5"/>
+    <path d="M84 120 Q60 70 88 34 Q96 24 108 30 Q94 70 108 108 Z" fill="url(#g-bron)"/>
+    <ellipse cx="102" cy="30" rx="24" ry="17" fill="#8e24aa"/>
+    <ellipse cx="108" cy="36" rx="14" ry="8" fill="#f3e5f5"/>
+    <circle cx="92" cy="26" r="3" fill="#4a148c"/>
+    ${eye(96,24,8)}
+    ${smile(88,36,12)}
+    <path d="M186 118 q16 4 20 -8" fill="none" stroke="#6a1b9a" stroke-width="7" stroke-linecap="round"/>
+  </svg>`,
+
+  "pterodactyl": `
+  <svg viewBox="0 0 260 170">
+    <defs><linearGradient id="g-ptero" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe0b2"/><stop offset="1" stop-color="#bcaaa4"/></linearGradient></defs>
+    <g class="wing"><path d="M118 70 Q40 8 10 20 Q52 34 74 60 Q92 76 118 84 Z" fill="#d7ccc8"/></g>
+    <g class="wing"><path d="M130 74 Q170 14 226 22 Q186 36 166 62 Q148 80 130 86 Z" fill="#bcaaa4"/></g>
+    <ellipse cx="128" cy="96" rx="34" ry="26" fill="url(#g-ptero)"/>
+    <ellipse cx="128" cy="106" rx="20" ry="13" fill="#fff8e1"/>
+    <path d="M120 118 l-6 16 M138 118 l6 16" stroke="#8d6e63" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="176" cy="76" rx="30" ry="18" fill="url(#g-ptero)"/>
+    <path d="M196 78 q26 2 34 -6 Q226 84 200 88 Z" fill="#a1887f"/>
+    <path d="M160 62 Q130 40 148 26 Q168 44 182 58 Z" fill="#ef5350"/>
+    ${eye(168,66,9)}
+    ${smile(176,86,14)}
+    ${blush(158,78)}
+  </svg>`,
+
+  "ankylosaurus": `
+  <svg viewBox="0 0 250 160">
+    <defs><linearGradient id="g-anky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b0bec5"/><stop offset="1" stop-color="#78909c"/></linearGradient></defs>
+    <path d="M62 108 Q20 104 26 92 Q34 104 66 98 Z" fill="#78909c"/>
+    <circle cx="22" cy="92" r="14" fill="#607d8b"/>
+    <circle cx="14" cy="86" r="5" fill="#455a64"/><circle cx="30" cy="86" r="5" fill="#455a64"/><circle cx="22" cy="102" r="5" fill="#455a64"/>
+    <rect x="76" y="116" width="26" height="38" rx="12" fill="#607d8b"/>
+    <rect x="160" y="116" width="26" height="38" rx="12" fill="#607d8b"/>
+    <rect x="116" y="120" width="28" height="34" rx="13" fill="#78909c"/>
+    <ellipse cx="126" cy="98" rx="70" ry="40" fill="url(#g-anky)"/>
+    <ellipse cx="128" cy="114" rx="44" ry="22" fill="#cfd8dc"/>
+    <g fill="#455a64">
+      <circle cx="86" cy="72" r="9"/><circle cx="110" cy="62" r="10"/><circle cx="136" cy="58" r="10"/>
+      <circle cx="162" cy="64" r="9"/><circle cx="182" cy="76" r="8"/>
+    </g>
+    <ellipse cx="196" cy="94" rx="26" ry="20" fill="url(#g-anky)"/>
+    ${eye(186,86,9)}
+    ${smile(182,106,14)}
+    ${blush(174,98)}
+  </svg>`,
+
+  "raptor": `
+  <svg viewBox="0 0 250 175">
+    <defs><linearGradient id="g-rap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffab91"/><stop offset="1" stop-color="#e64a19"/></linearGradient></defs>
+    <path d="M84 108 Q8 100 18 86 Q28 102 88 96 Z" fill="#e64a19"/>
+    <path d="M96 74 l8 -12 6 2 -8 14Z M118 64 l10 -10 5 4 -10 12Z" fill="#bf360c"/>
+    <rect x="86" y="122" width="24" height="44" rx="11" fill="#d84315"/>
+    <rect x="150" y="122" width="24" height="44" rx="11" fill="#d84315"/>
+    <ellipse cx="120" cy="104" rx="56" ry="38" fill="url(#g-rap)"/>
+    <ellipse cx="122" cy="118" rx="34" ry="20" fill="#fbe9e7"/>
+    <path d="M154 88 q18 6 24 -6" fill="none" stroke="#bf360c" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="190" cy="70" rx="34" ry="24" fill="url(#g-rap)"/>
+    <path d="M214 66 q20 0 28 -8 Q240 74 216 78 Z" fill="#d84315"/>
+    <path d="M170 50 Q140 34 158 22 Q176 40 190 52 Z" fill="#bf360c"/>
+    ${eye(184,60,10)}
+    <path d="M198 74 q10 6 20 2" fill="none" stroke="#3e2723" stroke-width="3" stroke-linecap="round"/>
+    ${blush(172,72)}
+  </svg>`,
+
+  "parasaurolophus": `
+  <svg viewBox="0 0 245 185">
+    <defs><linearGradient id="g-para" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4db6ac"/><stop offset="1" stop-color="#00796b"/></linearGradient></defs>
+    <path d="M70 128 Q12 122 20 108 Q28 122 72 116 Z" fill="#00796b"/>
+    <rect x="70" y="140" width="24" height="42" rx="11" fill="#00695c"/>
+    <rect x="142" y="140" width="24" height="42" rx="11" fill="#00695c"/>
+    <rect x="104" y="146" width="26" height="36" rx="12" fill="#00796b"/>
+    <ellipse cx="112" cy="122" rx="58" ry="40" fill="url(#g-para)"/>
+    <ellipse cx="114" cy="138" rx="36" ry="20" fill="#b2dfdb"/>
+    <ellipse cx="176" cy="86" rx="30" ry="22" fill="url(#g-para)"/>
+    <path d="M176 70 Q158 44 174 20 Q196 42 194 74 Z" fill="#00897b"/>
+    ${eye(168,78,9)}
+    ${smile(162,96,16)}
+    ${blush(156,90)}
+    <ellipse cx="196" cy="92" rx="12" ry="8" fill="#b2dfdb"/>
+  </svg>`
+};
+
+const EGG_SVG = `
+<svg viewBox="0 0 120 150">
+  <ellipse cx="60" cy="75" rx="48" ry="66" fill="#fff8e1" stroke="#e6c98a" stroke-width="4"/>
+  <path d="M40 60 Q52 84 44 108" stroke="#ffe082" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>
+  <circle cx="78" cy="52" r="8" fill="#ffe082" opacity=".7"/>
+  <circle cx="72" cy="102" r="6" fill="#ffcc80" opacity=".7"/>
+  <g class="crack" opacity="0"><path d="M52 46 l8 10 -6 8 10 8" fill="none" stroke="#a1887f" stroke-width="4" stroke-linecap="round"/></g>
+</svg>`;
 
 /* ---------------- Dinosaur encyclopedia ---------------- */
 const DINO_TYPES = [
   {
-    id: "t-rex", name: "T-Rex", emoji: "🦖", flying: false,
-    sound: "grrr-ROAR!",
+    id: "t-rex", name: "T-Rex", art: "t-rex", flying: false,
     says: ["I am the king!", "My teeth are SO big!", "ROAAAR!", "I love running!"],
     fact: "T-Rex was one of the biggest meat-eating dinosaurs ever! It had tiny arms and giant teeth.",
-    eats: "meat",
     foods: ["meat", "fish"],
     does: "T-Rex loved to chase and hunt other dinosaurs.",
-    maxCount: 4,
-    color: "#2e7d32"
+    likes: "chasing friends around the playground",
+    maxCount: 4
   },
   {
-    id: "triceratops", name: "Triceratops", emoji: "🦕", flying: false,
-    sound: "moooonk!",
+    id: "triceratops", name: "Triceratops", art: "triceratops", flying: false,
     says: ["I have three horns!", "I eat yummy plants.", "My horns are strong!", "Let's munch!"],
     fact: "Triceratops had three horns and a big frill on its head, like a crown!",
-    eats: "plants",
     foods: ["leaf", "fruit"],
     does: "Triceratops used its horns to protect its friends.",
-    maxCount: 3,
-    color: "#795548"
+    likes: "splashing in the water park",
+    maxCount: 3
   },
   {
-    id: "stegosaurus", name: "Stegosaurus", emoji: "🦕", flying: false,
-    sound: "thump-thump!",
+    id: "stegosaurus", name: "Stegosaurus", art: "stegosaurus", flying: false,
     says: ["Look at my plates!", "I'm spiky!", "Slow and steady!", "Yum, leaves!"],
     fact: "Stegosaurus had big bony plates on its back and a spiky tail!",
-    eats: "plants",
     foods: ["leaf", "fruit"],
     does: "Stegosaurus waved its spiky tail to scare away bad dinos.",
-    maxCount: 3,
-    color: "#0288d1"
+    likes: "sliding down the big slide",
+    maxCount: 3
   },
   {
-    id: "brontosaurus", name: "Brontosaurus", emoji: "🦕", flying: false,
-    sound: "mmm-AAAAH!",
+    id: "brontosaurus", name: "Brontosaurus", art: "brontosaurus", flying: false,
     says: ["I have a looong neck!", "I eat treetops!", "I'm as big as a house!", "Hello up there!"],
     fact: "Brontosaurus was HUGE with a very long neck to reach tall trees.",
-    eats: "plants",
     foods: ["leaf", "fruit"],
     does: "Brontosaurus munched leaves from the very top of trees.",
-    maxCount: 3,
-    color: "#6a1b9a"
+    likes: "swinging gently on the swing",
+    maxCount: 3
   },
   {
-    id: "pterodactyl", name: "Pterodactyl", emoji: "🦅", flying: true,
-    sound: "screeee-EEK!",
+    id: "pterodactyl", name: "Pterodactyl", art: "pterodactyl", flying: true,
     says: ["I can FLY!", "Wheee, up in the sky!", "I swoop and dive!", "Look at my wings!"],
     fact: "Pterodactyl could fly high in the sky with big wings, long before birds!",
-    eats: "fish",
     foods: ["fish"],
     does: "Pterodactyl swooped over water to catch fish for dinner.",
-    maxCount: 3,
-    color: "#5d4037"
+    likes: "diving into the water park",
+    maxCount: 3
   },
   {
-    id: "ankylosaurus", name: "Ankylosaurus", emoji: "🦎", flying: false,
-    sound: "clank-clunk!",
+    id: "ankylosaurus", name: "Ankylosaurus", art: "ankylosaurus", flying: false,
     says: ["I'm a walking tank!", "I have armor!", "Nothing hurts me!", "Bonk! My club tail!"],
     fact: "Ankylosaurus was covered in armor and had a club for a tail!",
-    eats: "plants",
     foods: ["leaf", "fruit"],
     does: "Ankylosaurus was like a dinosaur tank — bumpy and tough.",
-    maxCount: 3,
-    color: "#37474f"
+    likes: "rolling around in the ball pit",
+    maxCount: 3
   },
   {
-    id: "raptor", name: "Velociraptor", emoji: "🦎", flying: false,
-    sound: "yip-yip-RAWK!",
-    says: ["I'm super fast!", "Zoom zoom!", "I hunt with my friends!", "Clever girl!"],
+    id: "raptor", name: "Velociraptor", art: "raptor", flying: false,
+    says: ["I'm super fast!", "Zoom zoom!", "I hunt with my friends!", "Bet you can't catch me!"],
     fact: "Velociraptor was small but super fast and very clever.",
-    eats: "meat",
     foods: ["meat", "egg"],
     does: "Velociraptor hunted in packs with its fast legs and tickly toe claws.",
-    maxCount: 3,
-    color: "#e65100"
+    likes: "bouncing on the trampoline",
+    maxCount: 3
   },
   {
-    id: "parasaurolophus", name: "Parasaurolophus", emoji: "🦆", flying: false,
-    sound: "tooooot!",
+    id: "parasaurolophus", name: "Parasaurolophus", art: "parasaurolophus", flying: false,
     says: ["Toot toot!", "I have a trumpet head!", "I can talk far away!", "Bloop!"],
     fact: "Parasaurolophus had a long tube on its head and could toot like a trumpet!",
-    eats: "plants",
     foods: ["leaf", "fruit"],
     does: "Parasaurolophus tooted loudly to call its dino friends far away.",
-    maxCount: 3,
-    color: "#00838f"
+    likes: "bouncing in the ball pit",
+    maxCount: 3
   }
 ];
 
@@ -367,28 +647,118 @@ const FOODS = [
   { id: "egg",   emoji: "🥚", name: "Egg" }
 ];
 
+/* ---------------- Playground attractions ---------------- */
+const ATTRACTIONS = [
+  {
+    id: "pool", name: "Water Park", x: 7, y: 62, w: 200,
+    lines: ["Splash splash! 💦", "Wheee! Water! 💦", "Brrr, cold! 🥶"],
+    art: `
+    <svg viewBox="0 0 200 150">
+      <rect x="18" y="46" width="12" height="80" rx="5" fill="#bdbdbd"/>
+      <rect x="8"  y="46" width="12" height="80" rx="5" fill="#e0e0e0"/>
+      <rect x="8"  y="60" width="22" height="8" rx="4" fill="#f57c00"/>
+      <rect x="8"  y="80" width="22" height="8" rx="4" fill="#f57c00"/>
+      <rect x="8"  y="100" width="22" height="8" rx="4" fill="#f57c00"/>
+      <rect x="30" y="70" width="160" height="70" rx="26" fill="#4fc3f7"/>
+      <rect x="30" y="70" width="160" height="70" rx="26" fill="none" stroke="#0288d1" stroke-width="7"/>
+      <g class="wave"><path d="M44 86 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#e1f5fe" stroke-width="6" stroke-linecap="round"/></g>
+      <ellipse cx="150" cy="110" rx="20" ry="12" fill="none" stroke="#f06292" stroke-width="7"/>
+      <path d="M140 102 a10 10 0 0 1 20 0" fill="none" stroke="#f48fb1" stroke-width="5"/>
+    </svg>`
+  },
+  {
+    id: "slide", name: "Rainbow Slide", x: 27, y: 56, w: 190,
+    lines: ["Wheee! 🛝", "So fast! 🎉", "Again! Again! 🤩"],
+    art: `
+    <svg viewBox="0 0 200 150">
+      <rect x="14" y="8" width="10" height="96" rx="4" fill="#a1887f"/>
+      <rect x="44" y="8" width="10" height="96" rx="4" fill="#a1887f"/>
+      <rect x="10" y="26" width="48" height="7" rx="3" fill="#8d6e63"/>
+      <rect x="10" y="46" width="48" height="7" rx="3" fill="#8d6e63"/>
+      <rect x="10" y="66" width="48" height="7" rx="3" fill="#8d6e63"/>
+      <rect x="10" y="86" width="48" height="7" rx="3" fill="#8d6e63"/>
+      <path d="M54 18 Q120 6 158 46 T136 138" fill="none" stroke="#ef5350" stroke-width="22" stroke-linecap="round"/>
+      <path d="M54 18 Q120 6 158 46 T136 138" fill="none" stroke="#ffca28" stroke-width="14" stroke-linecap="round"/>
+      <path d="M54 18 Q120 6 158 46 T136 138" fill="none" stroke="#66bb6a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M56 4 L64 -14 L72 4 Z" fill="#ef5350" transform="translate(0,16)"/>
+      <rect x="10" y="2" width="14" height="22" rx="4" fill="#29b6f6" transform="translate(48,4)"/>
+    </svg>`
+  },
+  {
+    id: "swing", name: "Swing", x: 49, y: 58, w: 160,
+    lines: ["Higher! Higher! 🎠", "I'm flying! ✨", "Push me! 😄"],
+    art: `
+    <svg viewBox="0 0 200 150">
+      <path d="M30 14 L86 118" stroke="#8d6e63" stroke-width="10" stroke-linecap="round"/>
+      <path d="M170 14 L114 118" stroke="#8d6e63" stroke-width="10" stroke-linecap="round"/>
+      <rect x="14" y="4" width="172" height="12" rx="6" fill="#a1887f"/>
+      <g class="seat">
+        <line x1="76" y1="18" x2="72" y2="96" stroke="#cfd8dc" stroke-width="5"/>
+        <line x1="124" y1="18" x2="128" y2="96" stroke="#cfd8dc" stroke-width="5"/>
+        <rect x="62" y="92" width="76" height="14" rx="6" fill="#795548"/>
+        <circle cx="100" cy="86" r="6" fill="#ffca28"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "trampoline", name: "Trampoline", x: 69, y: 64, w: 160,
+    lines: ["Boing! Boing! 🤸", "Look how high! ⭐", "Boing! 😆"],
+    art: `
+    <svg viewBox="0 0 200 130">
+      <path d="M30 60 L22 116" stroke="#795548" stroke-width="9" stroke-linecap="round"/>
+      <path d="M170 60 L178 116" stroke="#795548" stroke-width="9" stroke-linecap="round"/>
+      <path d="M62 66 L58 112" stroke="#8d6e63" stroke-width="7" stroke-linecap="round"/>
+      <path d="M138 66 L142 112" stroke="#8d6e63" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="100" cy="58" rx="72" ry="22" fill="#455a64"/>
+      <ellipse cx="100" cy="56" rx="60" ry="16" fill="#212121"/>
+      <ellipse cx="100" cy="54" rx="54" ry="13" fill="#26c6da"/>
+      <g stroke="#78909c" stroke-width="3">
+        <line x1="42" y1="54" x2="158" y2="54"/><line x1="52" y1="48" x2="148" y2="48"/>
+        <line x1="62" y1="60" x2="138" y2="60"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ballpit", name: "Ball Pit", x: 87, y: 66, w: 170,
+    lines: ["So many balls! 🔴", "Bounce bounce! 🟡", "I'm hiding! 🟢"],
+    art: `
+    <svg viewBox="0 0 200 130">
+      <circle cx="100" cy="72" r="54" fill="none" stroke="#ec407a" stroke-width="14"/>
+      <circle cx="100" cy="72" r="44" fill="#7e57c2"/>
+      <g>
+        <circle class="ball" cx="78"  cy="88"  r="13" fill="#ef5350"/><circle cx="81"  cy="84" r="4" fill="#fff" opacity=".8"/>
+        <circle class="ball" cx="110" cy="92"  r="13" fill="#ffca28"/><circle cx="113" cy="88" r="4" fill="#fff" opacity=".8"/>
+        <circle class="ball" cx="94"  cy="70"  r="13" fill="#66bb6a"/><circle cx="97"  cy="66" r="4" fill="#fff" opacity=".8"/>
+        <circle class="ball" cx="120" cy="66"  r="12" fill="#42a5f5"/><circle cx="123" cy="62" r="4" fill="#fff" opacity=".8"/>
+        <circle class="ball" cx="70"  cy="64"  r="11" fill="#ff7043"/><circle cx="73"  cy="61" r="3.5" fill="#fff" opacity=".8"/>
+        <circle class="ball" cx="132" cy="84"  r="11" fill="#ec407a"/><circle cx="135" cy="81" r="3.5" fill="#fff" opacity=".8"/>
+      </g>
+    </svg>`
+  }
+];
+
 /* ---------------- Game state ---------------- */
-let dinos = [];          // live dino pets
-let soundOn = true;
-let selectedFood = null; // food chosen in tray
-let eggSequencer = 0;
-let idSequencer = 0;
+let dinos = [];
+let soundOn = true, musicOn = true;
+let selectedFood = null;
+let eggSequencer = 0, idSequencer = 0;
 
 const worldEl = document.getElementById("world");
 const dinosLayer = document.getElementById("dinos-layer");
+const attractionsLayer = document.getElementById("attractions-layer");
 const dinoCountEl = document.getElementById("dino-count");
 const infoPanel = document.getElementById("info-panel");
 const infoContent = document.getElementById("info-content");
 const foodTray = document.getElementById("food-tray");
 
-/* ---------------- Sound (WebAudio — no files needed) ---------------- */
+/* ---------------- Audio: dino sounds + speech ---------------- */
 let audioCtx = null;
 function ensureAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === "suspended") audioCtx.resume();
 }
 function beep(freq, dur, type = "sine", when = 0, vol = 0.18) {
-  if (!soundOn) return;
+  if (!soundOn && !musicNotePending) return;
   ensureAudio();
   const t = audioCtx.currentTime + when;
   const o = audioCtx.createOscillator();
@@ -399,12 +769,11 @@ function beep(freq, dur, type = "sine", when = 0, vol = 0.18) {
   o.connect(g); g.connect(audioCtx.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
-function roarSound() { // big dino roar: descending saw
-  if (!soundOn) return;
+let musicNotePending = false; // music notes bypass soundOn
+function roarSound() {
   ensureAudio();
   const t = audioCtx.currentTime;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = "sawtooth";
   o.frequency.setValueAtTime(220, t);
   o.frequency.exponentialRampToValueAtTime(70, t + 0.6);
@@ -413,33 +782,77 @@ function roarSound() { // big dino roar: descending saw
   o.connect(g); g.connect(audioCtx.destination);
   o.start(t); o.stop(t + 0.75);
 }
-function squawkSound() { // flying dino screech
-  if (!soundOn) return;
-  ensureAudio();
+function squawkSound() {
   beep(1100, .12, "square", 0, .12);
   beep(900,  .14, "square", .12, .12);
   beep(1200, .18, "square", .26, .12);
 }
-function munchSound() {
-  beep(300, .07, "square", 0, .15);
-  beep(240, .07, "square", .09, .15);
+function munchSound() { beep(300, .07, "square", 0, .15); beep(240, .07, "square", .09, .15); }
+function happySound() { beep(523, .12, "triangle", 0); beep(659, .12, "triangle", .13); beep(784, .2, "triangle", .26); }
+function sadSound() { beep(392, .18, "triangle", 0); beep(330, .25, "triangle", .2); }
+function hatchSound() { beep(600, .1, "square", 0, .12); beep(800, .1, "square", .15, .12); beep(1000, .18, "square", .3, .12); }
+function giggle() { beep(700, .08, "triangle", 0, .14); beep(900, .08, "triangle", .1, .14); beep(1100, .12, "triangle", .2, .14); }
+function splashSound() { beep(200, .05, "square", 0, .1); beep(150, .08, "square", .05, .08); beep(600, .04, "square", .1, .06); }
+function boingSound() {
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(160, t);
+  o.frequency.exponentialRampToValueAtTime(560, t + 0.18);
+  g.gain.setValueAtTime(0.16, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + 0.3);
 }
-function happySound() {
-  beep(523, .12, "triangle", 0);
-  beep(659, .12, "triangle", .13);
-  beep(784, .2,  "triangle", .26);
-}
-function sadSound() {
-  beep(392, .18, "triangle", 0);
-  beep(330, .25, "triangle", .2);
-}
-function hatchSound() {
-  beep(600, .1, "square", 0, .12);
-  beep(800, .1, "square", .15, .12);
-  beep(1000, .18, "square", .3, .12);
+function whooshSound() {
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(300, t);
+  o.frequency.exponentialRampToValueAtTime(1200, t + 0.5);
+  o.frequency.exponentialRampToValueAtTime(300, t + 1.1);
+  g.gain.setValueAtTime(0.1, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + 1.25);
 }
 
-/* ---------------- Speech (talk & read aloud) ---------------- */
+/* ---------------- Background music (music-box style) ---------------- */
+const NOTE = { C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,C5:523.25,
+               C3:130.81,A2:110.00,F2:87.31,G2:98.00,E3:164.81,G3:196.00 };
+const MELODY = ["C4","E4","G4","C5","B4","G4","E4","G4","A4","F4","C4","F4","G4","E4","C4","D4"];
+const BASSLINE = ["C3","A2","F2","G2"];
+let musicTimer = null, musicStep = 0;
+function playMusicStep() {
+  if (!musicOn || !audioCtx) return;
+  const m = MELODY[musicStep % MELODY.length];
+  const b = BASSLINE[Math.floor(musicStep / 4) % BASSLINE.length];
+  // melody: soft marimba-like pluck
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime(NOTE[m], t);
+  g.gain.setValueAtTime(0.055, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.35);
+  // gentle bass on each half-bar
+  if (musicStep % 4 === 0) {
+    const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+    o2.type = "sine"; o2.frequency.setValueAtTime(NOTE[b], t);
+    g2.gain.setValueAtTime(0.07, t);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+    o2.connect(g2); g2.connect(audioCtx.destination); o2.start(t); o2.stop(t + 0.85);
+  }
+  musicStep++;
+}
+function startMusic() {
+  if (musicTimer || !musicOn) return;
+  ensureAudio();
+  musicTimer = setInterval(playMusicStep, 240);
+}
+function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+
 function speak(text) {
   if (!soundOn || !("speechSynthesis" in window)) return;
   try {
@@ -449,12 +862,8 @@ function speak(text) {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-function dinoMakeSound(d) {
-  if (d.flying) squawkSound(); else roarSound();
-  speak("RAWR! I am " + d.name + "! " + d.say);
-}
 
-/* ---------------- Speech bubble ---------------- */
+/* ---------------- Speech bubble + fx ---------------- */
 function bubble(dinoEl, text) {
   const old = dinoEl.querySelector(".speech");
   if (old) old.remove();
@@ -464,16 +873,6 @@ function bubble(dinoEl, text) {
   dinoEl.appendChild(s);
   setTimeout(() => s.remove(), 2600);
 }
-
-/* ---------------- Ripple / pop effects ---------------- */
-function ripple(x, y, color) {
-  const r = document.createElement("div");
-  r.className = "ripple";
-  if (color) r.style.borderColor = color;
-  r.style.left = x + "px"; r.style.top = y + "px";
-  document.body.appendChild(r);
-  setTimeout(() => r.remove(), 600);
-}
 function popEmoji(x, y, emoji) {
   const p = document.createElement("div");
   p.className = "pop"; p.textContent = emoji;
@@ -481,35 +880,61 @@ function popEmoji(x, y, emoji) {
   document.body.appendChild(p);
   setTimeout(() => p.remove(), 900);
 }
+function fxAt(at, emoji) {
+  const box = at.el.getBoundingClientRect();
+  for (let i = 0; i < 4; i++) {
+    const f = document.createElement("div");
+    f.className = "fx"; f.textContent = emoji;
+    f.style.left = (box.x + 20 + Math.random() * (box.width - 40)) + "px";
+    f.style.top = (box.y + 10 + Math.random() * 40) + "px";
+    f.style.animationDelay = (i * 0.22) + "s";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1400 + i * 220);
+  }
+}
+function splashRings(at) {
+  const box = at.el.getBoundingClientRect();
+  for (let i = 0; i < 3; i++) {
+    const r = document.createElement("div");
+    r.className = "ripple-ring";
+    r.style.left = (box.x + box.width / 2) + "px";
+    r.style.top = (box.y + box.height * 0.55) + "px";
+    r.style.animationDelay = (i * 0.3) + "s";
+    document.body.appendChild(r);
+    setTimeout(() => r.remove(), 1300 + i * 300);
+  }
+}
 
-/* ---------------- Dino lifecycle ----------------
-   hunger: 100 = full & happy → drops over time.
-   stages: baby (small) → grown (big) when fed well (fedCount >= 5)
-   hunger <= 0 → dino "flies to dino heaven" (kid-friendly 'die').
-   ------------------------------------------------------------------ */
-const HUNGER_TICK_MS = 4000;    // hunger ticks every 4s so kids can see change
-const HUNGER_DECAY = 2;         // gentle decay: ~3.5 min from full to empty
+/* ---------------- Lifecycle constants ---------------- */
+const HUNGER_TICK_MS = 4000;   // hunger ticks every 4s so kids see change
+const HUNGER_DECAY = 2;        // ~3.5 min from full to empty
 const GROWN_AT_FEEDS = 5;
 
+/* ---------------- Dino creation / rendering ---------------- */
 function createDino(typeId) {
   const t = DINO_TYPES.find(x => x.id === typeId);
   const rect = worldEl.getBoundingClientRect();
   const isFly = t.flying;
-  // land dinos stand on the grass (clear of the food tray); flyers float in the sky
-  const x = 60 + Math.random() * Math.max(120, rect.width - 220);
+  const x = 60 + Math.random() * Math.max(120, rect.width - 300);
   const y = isFly
-    ? 40 + Math.random() * (rect.height * 0.32)
+    ? 30 + Math.random() * (rect.height * 0.34)
     : rect.height * 0.50 + Math.random() * (rect.height * 0.16);
   return {
     uid: "d" + (++idSequencer),
-    type: t.id, name: t.name, emoji: t.emoji, flying: isFly,
-    color: t.color, sound: t.sound, foods: t.foods,
-    hunger: 100, fedCount: 0, grown: false, alive: true, grumpy: 0,
-    x, y, egg: ++eggSequencer, eggTaps: 0, hatched: false
+    type: t.id, name: t.name, art: t.art, flying: isFly,
+    foods: t.foods,
+    hunger: 100, fedCount: 0, grown: false, alive: true,
+    x, y, facing: 1, eggTaps: 0, hatched: false, busy: false
   };
 }
 
 function dinoEl(d) { return document.querySelector('[data-uid="' + d.uid + '"]'); }
+
+function artWidth(d) {
+  const baby = d.flying ? 130 : 105;
+  const grown = d.flying ? 215 : 185;
+  return d.grown ? grown : baby;
+}
 
 function renderDino(d) {
   let el = dinoEl(d);
@@ -519,30 +944,36 @@ function renderDino(d) {
     el.dataset.uid = d.uid;
     el.innerHTML =
       '<div class="speech" style="display:none"></div>' +
-      '<div class="emoji"></div>' +
+      '<div class="body"></div>' +
       '<div class="name-tag"></div>' +
       '<div class="hearts"></div>';
     el.addEventListener("pointerdown", ev => tapDino(d, ev));
     dinosLayer.appendChild(el);
-    d.el = el;
   }
   const t = DINO_TYPES.find(x => x.id === d.type);
-  const size = d.grown ? (d.flying ? 84 : 96) : (d.flying ? 46 : 56);
+  const w = artWidth(d);
   el.style.left = d.x + "px";
   el.style.top = d.y + "px";
-  el.style.width = size + "px";
-  el.classList.toggle("flying", d.flying);
+  el.style.width = w + 14 + "px";
+  el.style.zIndex = d.busy ? 150 : Math.round(d.y + 60);
+  el.classList.toggle("flying", d.flying && d.hatched);
   el.classList.toggle("dead", !d.alive);
-  el.classList.toggle("hungry", d.alive && d.hunger < 45);
-  el.classList.toggle("sad", d.alive && d.hunger < 25);
-  const em = el.querySelector(".emoji");
-  em.style.fontSize = size + "px";
-  em.textContent = d.alive ? (d.hatched ? t.emoji : "🥚") : t.emoji;
-  el.querySelector(".name-tag").textContent = d.name + (d.grown ? " 💪" : " 🐣");
-  const hearts = d.alive
-    ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔")
-    : "🕊️";
-  el.querySelector(".hearts").textContent = hearts;
+  el.classList.toggle("hungry", d.alive && d.hunger < 45 && d.hatched);
+  el.classList.toggle("sad", d.alive && d.hunger < 25 && d.hatched);
+  const body = el.querySelector(".body");
+  body.style.width = w + "px";
+  if (d.hatched && d.alive) {
+    body.innerHTML = DINO_ART[t.art];
+    body.style.transform = d.facing < 0 ? "scaleX(-1)" : "";
+  } else if (!d.hatched) {
+    body.innerHTML = '<div class="egg" style="width:' + Math.min(90, w * 0.8) + 'px">' + EGG_SVG + "</div>";
+  } else {
+    body.innerHTML = DINO_ART[t.art];
+    body.style.filter = "grayscale(1)";
+  }
+  el.querySelector(".name-tag").textContent = d.hatched ? (d.name + (d.grown ? " 💪" : " 🐣")) : "🥚 " + d.name;
+  el.querySelector(".hearts").textContent = !d.hatched ? "" :
+    d.alive ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔") : "🕊️";
   return el;
 }
 
@@ -555,52 +986,50 @@ function renderAll() {
 function updateHearts(d) {
   const el = dinoEl(d);
   if (!el) return;
-  el.querySelector(".hearts").textContent =
-    d.alive ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔") : "🕊️";
-  el.classList.toggle("hungry", d.alive && d.hunger < 45);
-  el.classList.toggle("sad", d.alive && d.hunger < 25);
+  el.querySelector(".hearts").textContent = d.alive
+    ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔") : "🕊️";
+  el.classList.toggle("hungry", d.alive && d.hunger < 45 && d.hatched);
+  el.classList.toggle("sad", d.alive && d.hunger < 25 && d.hatched);
 }
 
-/* ---------------- Hatching (tap egg 3 times) ---------------- */
-function placeEgg(d) {
-  d.hatched = false;
-  renderDino(d);
-  bubble(dinoEl(d), "Tap me! 🥚");
-}
+/* ---------------- Hatching ---------------- */
 function eggTap(d, ev) {
   d.eggTaps++;
   hatchSound();
-  ripple(ev.clientX, ev.clientY, "#fdd835");
   popEmoji(ev.clientX, ev.clientY - 30, "✨");
-  if (d.eggTaps === 1) bubble(dinoEl(d), "Tap again! 🥚");
+  const el = dinoEl(d);
+  const eggEl = el.querySelector(".egg");
+  if (eggEl) { eggEl.classList.remove("tapped"); void eggEl.offsetWidth; eggEl.classList.add("tapped"); }
+  if (d.eggTaps === 1) bubble(el, "Tap again! 🥚");
   if (d.eggTaps >= 3) {
     d.hatched = true;
     hatchSound(); happySound();
     const t = DINO_TYPES.find(x => x.id === d.type);
-    bubble(dinoEl(d), "POP! Hi, I'm " + t.name + "! 🎉");
     roarSound();
+    setTimeout(() => {
+      renderDino(d);
+      bubble(dinoEl(d), "POP! Hi, I'm " + t.name + "! 🎉");
+    }, 60);
     speak("Pop! Hello! I am " + t.name + "!");
-    setTimeout(() => renderDino(d), 50);
   }
 }
 
 /* ---------------- Tap a dino ---------------- */
 function tapDino(d, ev) {
-  if (!d.alive) return;
+  if (!d.alive || d.busy) return;
   if (!d.hatched) { eggTap(d, ev); return; }
   ev.stopPropagation();
 
-  // feeding mode: a food is selected in the tray
   if (selectedFood) {
     feedDino(d, selectedFood, ev.clientX, ev.clientY);
     return;
   }
-  // normal tap: sound + chat
   const t = DINO_TYPES.find(x => x.id === d.type);
-  d.say = t.says[Math.floor(Math.random() * t.says.length)];
-  dinoMakeSound(d);
-  bubble(dinoEl(d), d.say);
-  ripple(ev.clientX, ev.clientY, "#fff");
+  const say = t.says[Math.floor(Math.random() * t.says.length)];
+  if (d.flying) squawkSound(); else roarSound();
+  speak("RAWR! " + say);
+  bubble(dinoEl(d), say);
+  popEmoji(ev.clientX, ev.clientY, "💫");
 }
 
 /* ---------------- Feeding ---------------- */
@@ -617,32 +1046,117 @@ function feedDino(d, foodId, x, y) {
     if (!d.grown && d.fedCount >= GROWN_AT_FEEDS) {
       d.grown = true;
       setTimeout(() => {
-        happySound();
+        happySound(); giggle();
         bubble(dinoEl(d), "I grew BIG! 💪");
         speak("Look! I grew big and strong!");
         renderDino(d);
       }, 900);
     }
   } else {
-    // wrong food → gentle funny refusal
     sadSound();
     popEmoji(x, y - 20, "🙅");
     bubble(el, "Yuck! I eat " + foodLabel(t.foods) + "!");
     speak("Yuck! I like " + foodLabel(t.foods) + " better!");
-    d.grumpy++;
   }
   updateHearts(d);
   clearFoodSelection();
 }
-
 function foodLabel(foodIds) {
   return foodIds.map(id => FOODS.find(f => f.id === id).emoji + " " + FOODS.find(f => f.id === id).name).join(" or ");
+}
+
+/* ---------------- Attractions: build + play ---------------- */
+function buildAttractions() {
+  ATTRACTIONS.forEach(at => {
+    const el = document.createElement("div");
+    el.className = "attraction";
+    el.dataset.at = at.id;
+    el.style.left = at.x + "%";
+    el.style.top = at.y + "%";
+    el.style.width = "clamp(110px, 15vw, " + at.w + "px)";
+    el.innerHTML = '<div class="art">' + at.art + '</div><div class="label">' + at.name + "</div>";
+    el.addEventListener("pointerdown", ev => {
+      ev.stopPropagation();
+      sendDinoToPlay(at);
+    });
+    at.el = el;
+    attractionsLayer.appendChild(el);
+  });
+}
+
+function sendDinoToPlay(at) {
+  const candidates = dinos.filter(d => d.alive && d.hatched && !d.busy);
+  if (!candidates.length) { toast("Hatch a dino first! 🥚"); return; }
+  if (at.busyEl) { toast(at.name + " is busy! ⏳"); return; }
+
+  // nearest dino to the attraction
+  const box = at.el.getBoundingClientRect();
+  const world = worldEl.getBoundingClientRect();
+  const ax = box.x - world.x + box.width / 2;
+  const ay = box.y - world.y + box.height / 2;
+  let d = candidates[0], best = Infinity;
+  candidates.forEach(c => {
+    const dd = (c.x - ax) ** 2 + (c.y - ay) ** 2;
+    if (dd < best) { best = dd; d = c; }
+  });
+
+  at.busyEl = true;
+  at.el.classList.add("busy");
+  const label = at.el.querySelector(".label");
+  label.classList.add("busy-label");
+  label.textContent = at.name + " — playing!";
+
+  const el = dinoEl(d);
+  d.busy = true;
+  d.facing = ax < d.x ? -1 : 1;
+  // walk/fly over to the attraction
+  const targetX = Math.max(4, ax - artWidth(d) / 2 - 7);
+  const targetY = Math.max(4, ay - artWidth(d) * (d.flying ? .55 : .8));
+  el.style.transition = "left 1.3s ease-in-out, top 1.3s ease-in-out";
+  el.classList.add("walking");
+  d.x = targetX; d.y = targetY;
+  el.style.left = d.x + "px";
+  el.style.top = d.y + "px";
+  el.style.zIndex = 150;
+  speak(d.name + " is going to the " + at.name + "!");
+
+  setTimeout(() => {
+    el.classList.remove("walking");
+    el.classList.add("playing", "play-" + playClass(at.id));
+    const line = at.lines[Math.floor(Math.random() * at.lines.length)];
+    bubble(el, line);
+    speak(line);
+    // attraction-specific sounds + fx
+    if (at.id === "pool") { splashSound(); splashRings(at); fxAt(at, "💦"); }
+    else if (at.id === "slide") { whooshSound(); fxAt(at, "✨"); }
+    else if (at.id === "swing") { giggle(); fxAt(at, "💭"); }
+    else if (at.id === "trampoline") { boingSound(); setTimeout(boingSound, 500); setTimeout(boingSound, 1000); fxAt(at, "⭐"); }
+    else if (at.id === "ballpit") { boingSound(); setTimeout(giggle, 400); fxAt(at, "🔴"); }
+    // happiness boost
+    d.hunger = Math.min(100, d.hunger + 8);
+    updateHearts(d);
+
+    // done after ~4.5s
+    setTimeout(() => {
+      el.classList.remove("playing", "play-" + playClass(at.id));
+      el.style.transition = "";
+      d.busy = false;
+      at.busyEl = false;
+      at.el.classList.remove("busy");
+      label.classList.remove("busy-label");
+      label.textContent = at.name;
+      renderDino(d);
+    }, 4500);
+  }, 1400);
+}
+function playClass(atId) {
+  return { pool: "splash", slide: "slidey", swing: "swaying", trampoline: "bouncing", ballpit: "balling" }[atId];
 }
 
 /* ---------------- Lifecycle loop ---------------- */
 setInterval(() => {
   dinos.forEach(d => {
-    if (!d.alive || !d.hatched) return;
+    if (!d.alive || !d.hatched || d.busy) return;
     d.hunger -= HUNGER_DECAY;
     if (d.hunger <= 0) {
       d.alive = false;
@@ -668,19 +1182,21 @@ function removeDino(uid) {
   dinoCountEl.textContent = dinos.filter(d => d.alive).length + " dinos";
 }
 
-/* ---------------- Info panel (the "side panel") ---------------- */
+/* ---------------- Info panel ---------------- */
 function showInfo(typeId) {
   const t = DINO_TYPES.find(x => x.id === typeId);
   infoContent.innerHTML = `
-    <h2><span style="font-size:40px">${t.emoji}</span> ${t.name}</h2>
+    <h2>${t.name}</h2>
     <div class="ip-type">${t.flying ? "🕊️ Flying reptile" : "🦶 Land dinosaur"}</div>
-    <div class="ip-emoji">${t.emoji}</div>
+    <div class="ip-art">${DINO_ART[t.art]}</div>
     <div class="ip-fact">${t.fact}</div>
     <div class="ip-do"><span class="ip-label">What do they do?</span><br>${t.does}</div>
     <div class="ip-eat"><span class="ip-label">What do they eat?</span><br>
-      <span class="ip-food">${t.foods.map(f => FOODS.find(x => x.id === f).emoji).join(" ")}</span><br>
-      ${t.eats === "meat" ? "🍗 Meat — a hunter!" : t.eats === "fish" ? "🐟 Fish — a fisher!" : "🥬 Plants — a gentle muncher!"}
+      <span style="font-size:22px">${t.foods.map(f => FOODS.find(x => x.id === f).emoji).join(" ")}</span><br>
+      ${t.foods.includes("meat") ? "🍗 Meat — a hunter!" :
+        t.foods.includes("fish") && t.foods.length === 1 ? "🐟 Fish — a fisher!" : "🥬 Plants — a gentle muncher!"}
     </div>
+    <div class="ip-play"><span class="ip-label">Favorite playground spot</span><br>💖 ${t.likes}</div>
     <button class="tb-btn" style="background:linear-gradient(#64b5f6,#1976d2);width:100%;justify-content:center"
       onclick='speakFact("${t.id}")'>🔊 Read to me</button>
   `;
@@ -689,24 +1205,36 @@ function showInfo(typeId) {
 function speakFact(typeId) {
   const t = DINO_TYPES.find(x => x.id === typeId);
   ensureAudio();
-  speak(`This is ${t.name}. ${t.fact} ${t.does} ${t.name} loves to eat ${t.eats}.`);
+  speak(`This is ${t.name}. ${t.fact} ${t.does} ${t.name} loves to eat ${t.foods.map(f => FOODS.find(x => x.id === f).name).join(" and ")}.`);
 }
 document.getElementById("info-close").addEventListener("click", () => infoPanel.classList.remove("open"));
 
-/* Long-press (or the ❓ chip) opens info; kids mostly tap, so also show info button in bubble) */
-let pressTimer = null;
-document.addEventListener("pointerdown", ev => {
-  const dinoElBox = ev.target.closest(".dino");
-  if (!dinoElBox) return;
-  const d = dinos.find(x => x.uid === dinoElBox.dataset.uid);
-  if (!d || !d.hatched) return;
-  pressTimer = setTimeout(() => {
-    showInfo(d.type);
-    pressTimer = null;
-  }, 700);
-});
-document.addEventListener("pointerup", () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; });
-document.addEventListener("pointermove", () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; });
+/* info chip per dino */
+setInterval(() => {
+  dinos.forEach(d => {
+    if (!d.alive) return;
+    const el = dinoEl(d);
+    if (!el) return;
+    let chip = el.querySelector(".info-chip");
+    if (d.hatched && !chip) {
+      chip = document.createElement("div");
+      chip.className = "info-chip";
+      chip.textContent = "❓";
+      chip.title = "Learn about " + d.name;
+      chip.style.cssText =
+        "position:absolute;top:-8px;right:2px;background:#64b5f6;color:#fff;width:30px;height:30px;" +
+        "border-radius:50%;text-align:center;line-height:30px;font-size:16px;font-weight:bold;" +
+        "cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.3);z-index:82";
+      chip.addEventListener("pointerdown", ev => {
+        ev.stopPropagation();
+        showInfo(d.type);
+        beep(880, .08, "triangle");
+      });
+      el.appendChild(chip);
+    }
+    if (!d.hatched && chip) chip.remove();
+  });
+}, 1200);
 
 /* ---------------- Egg picker ---------------- */
 const pickerOverlay = document.getElementById("picker-overlay");
@@ -720,10 +1248,10 @@ function openPicker() {
     const card = document.createElement("div");
     card.className = "pick-card" + (left <= 0 ? " unavailable" : "");
     card.innerHTML =
-      `<div class="pc-emoji">🥚</div>
-       <div class="pc-name">${t.emoji} ${t.name}</div>
+      `<div class="pc-art">${DINO_ART[t.art]}</div>
+       <div class="pc-name">${t.name}</div>
        <div class="pc-sub">${t.flying ? "🕊️ flies in the sky" : "🦶 walks the land"}</div>
-       <div style="font-size:12px;color:${left > 0 ? "#2e7d32" : "#c62828"};font-weight:bold">
+       <div style="font-size:12px;color:${left > 0 ? "#2e7d32" : "#c62828"};font-weight:bold;margin-top:2px">
          ${left > 0 ? left + " egg" + (left > 1 ? "s" : "") + " left!" : "all hatched!"}
        </div>`;
     card.addEventListener("click", () => {
@@ -731,7 +1259,8 @@ function openPicker() {
       hatchSound();
       const d = createDino(t.id);
       dinos.push(d);
-      placeEgg(d);
+      renderDino(d);
+      bubble(dinoEl(d), "Tap me! 🥚");
       dinoCountEl.textContent = dinos.filter(x => x.alive).length + " dinos";
       closePicker();
     });
@@ -758,9 +1287,8 @@ FOODS.forEach(f => {
     b.style.background = "linear-gradient(#ffe082,#ffca28)";
     b.style.boxShadow = "0 4px 0 #ffa000";
     beep(700, .08, "triangle");
-    toast("Now tap a dino to feed it " + f.emoji + f.name + "!");
+    toast("Now tap a dino to feed it " + f.emoji + " " + f.name + "!");
   });
-  b.dataset.food = f.id;
   foodTray.appendChild(b);
 });
 function clearFoodSelection() {
@@ -782,10 +1310,6 @@ function toast(msg) {
   const el = document.createElement("div");
   el.className = "toast";
   el.textContent = msg;
-  el.style.cssText =
-    "position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:rgba(79,55,48,.92);" +
-    "color:#fff;padding:10px 18px;border-radius:16px;font-size:15px;z-index:65;font-family:inherit;" +
-    "box-shadow:0 4px 12px rgba(0,0,0,.3);pointer-events:none";
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2200);
 }
@@ -794,7 +1318,13 @@ function toast(msg) {
 document.getElementById("btn-sound").addEventListener("click", ev => {
   soundOn = !soundOn;
   ev.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+  ev.currentTarget.classList.toggle("off", !soundOn);
   if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+});
+document.getElementById("btn-music").addEventListener("click", ev => {
+  musicOn = !musicOn;
+  ev.currentTarget.classList.toggle("off", !musicOn);
+  if (musicOn) startMusic(); else stopMusic();
 });
 document.getElementById("btn-help").addEventListener("click", () => {
   document.getElementById("help-overlay").classList.add("open");
@@ -802,67 +1332,42 @@ document.getElementById("btn-help").addEventListener("click", () => {
 document.getElementById("help-ok").addEventListener("click", () => {
   document.getElementById("help-overlay").classList.remove("open");
   ensureAudio();
+  startMusic();
 });
 
 /* ---------------- Gentle wandering ---------------- */
 setInterval(() => {
+  const rect = worldEl.getBoundingClientRect();
   dinos.forEach(d => {
-    if (!d.alive || !d.hatched) return;
-    const rect = worldEl.getBoundingClientRect();
-    const dx = (Math.random() - .5) * (d.flying ? 140 : 90);
+    if (!d.alive || !d.hatched || d.busy) return;
+    const dx = (Math.random() - .5) * (d.flying ? 150 : 95);
     const dy = (Math.random() - .5) * (d.flying ? 60 : 14);
-    d.x = Math.max(10, Math.min(rect.width - 110, d.x + dx));
+    const nx = d.x + dx;
+    d.facing = nx < d.x ? -1 : 1;
+    d.x = Math.max(10, Math.min(rect.width - artWidth(d) - 20, nx));
     d.y = d.flying
       ? Math.max(20, Math.min(rect.height * .38, d.y + dy))
-      : Math.max(rect.height * .55, Math.min(rect.height - 110, d.y + dy));
+      : Math.max(rect.height * .48, Math.min(rect.height - 170, d.y + dy));
     const el = dinoEl(d);
     if (el) {
       el.style.transition = "left 1.4s ease-in-out, top 1.4s ease-in-out";
       el.style.left = d.x + "px";
       el.style.top = d.y + "px";
-      el.style.zIndex = Math.round(d.y);
+      el.style.zIndex = Math.round(d.y + 60);
+      const body = el.querySelector(".body");
+      if (body && d.hatched) body.style.transform = d.facing < 0 ? "scaleX(-1)" : "";
     }
   });
-}, 3000);
+}, 3200);
 
-/* ---------------- Long-press on info — also add an info hint chip per dino ---------------- */
-setInterval(() => {
-  dinos.forEach(d => {
-    if (!d.alive) return;
-    const el = dinoEl(d);
-    if (el && !el.querySelector(".info-chip") && d.hatched) {
-      const chip = document.createElement("div");
-      chip.className = "info-chip";
-      chip.textContent = "❓";
-      chip.title = "Learn about " + d.name;
-      chip.style.cssText =
-        "position:absolute;top:-14px;right:-8px;background:#64b5f6;color:#fff;width:26px;height:26px;" +
-        "border-radius:50%;text-align:center;line-height:26px;font-size:15px;font-weight:bold;" +
-        "cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.3);z-index:22";
-      chip.addEventListener("pointerdown", ev => {
-        ev.stopPropagation();
-        showInfo(d.type);
-        beep(880, .08, "triangle");
-      });
-      el.appendChild(chip);
-    }
-    const el2 = dinoEl(d);
-    if (el2 && !d.hatched) {
-      const chip = el2.querySelector(".info-chip");
-      if (chip) chip.remove();
-    }
-  });
-}, 1200);
-
-/* ---------------- Show welcome on first load ---------------- */
+/* ---------------- Init ---------------- */
+buildAttractions();
 window.addEventListener("load", () => {
   document.getElementById("help-overlay").classList.add("open");
 });
-
-/* unlock audio on first interaction (mobile browsers) */
 document.addEventListener("pointerdown", function unlock() {
   ensureAudio();
-  document.removeEventListener("pointerdown", unlock);
+  if (musicOn) startMusic();
 }, { once: true });
 </script>
 </body>
