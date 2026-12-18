@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🦕 Dino World 🦖 — A Play Land for Little Explorers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦖</text></svg>">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Baloo 2", cursive, sans-serif;
+    background: linear-gradient(180deg, #aee3ff 0%, #cdeeff 45%, #eaffd0 46%, #b8e986 100%);
+    touch-action: manipulation;
+  }
+
+  /* ============ TOP BAR ============ */
+  #topbar {
+    position:fixed; top:0; left:0; right:0; height:58px; z-index:50;
+    display:flex; align-items:center; gap:8px; padding:0 12px;
+    background:rgba(255,255,255,.85); backdrop-filter:blur(6px);
+    box-shadow:0 3px 10px rgba(0,0,0,.12); flex-wrap:wrap;
+  }
+  #topbar h1 { font-size:22px; color:#2e7d32; white-space:nowrap; }
+  .tb-btn {
+    border:none; border-radius:14px; padding:8px 14px; font-size:16px; cursor:pointer;
+    font-family:inherit; box-shadow:0 3px 0 rgba(0,0,0,.15); transition:transform .05s;
+    display:flex; align-items:center; gap:6px; color:#fff;
+  }
+  .tb-btn:active { transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.15); }
+  #btn-hatch { background:linear-gradient(#ffb74d,#f57c00); }
+  #btn-help  { background:linear-gradient(#64b5f6,#1976d2); margin-left:auto; }
+  #btn-sound { background:linear-gradient(#ba68c8,#7b1fa2); }
+  #dino-count { font-size:15px; color:#5d4037; font-weight:bold; white-space:nowrap; }
+
+  /* ============ WORLD ============ */
+  #world {
+    position:fixed; inset:0; overflow:hidden; margin-top:58px;
+  }
+  /* scenery */
+  .cloud { position:absolute; opacity:.95; pointer-events:none; z-index:1; }
+  .sun {
+    position:absolute; top:14px; right:20px; width:80px; height:80px; border-radius:50%;
+    background:radial-gradient(circle,#ffe082,#ffca28); box-shadow:0 0 60px 20px rgba(255,214,64,.55);
+    pointer-events:none; z-index:1;
+  }
+  .mountain { position:absolute; bottom:40%; pointer-events:none; z-index:0; }
+  .cave {
+    position:absolute; bottom:42%; right:3%; width:140px; height:90px; z-index:1;
+    background:radial-gradient(ellipse at 50% 100%, #5d4037 60%, #4e342e 100%);
+    border-radius:70px 70px 0 0; pointer-events:none;
+  }
+  .cave::after {
+    content:""; position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    width:90px; height:55px; background:#26160f; border-radius:45px 45px 0 0;
+  }
+  .volcano {
+    position:absolute; bottom:42%; left:2%; z-index:1; pointer-events:none;
+  }
+  .tree { position:absolute; bottom:40%; pointer-events:none; z-index:1; }
+
+  /* ground line */
+  #ground-band {
+    position:absolute; top:46%; left:0; right:0; bottom:0; z-index:0; pointer-events:none;
+    background:linear-gradient(180deg, #94d05c 0%, #7cb342 60%, #689f38 100%);
+  }
+  #pond {
+    position:absolute; bottom:12%; left:8%; width:150px; height:60px; z-index:1;
+    background:radial-gradient(ellipse at center, #4fc3f7 55%, #29b6f6 80%, #0288d1 100%);
+    border-radius:50%; pointer-events:none; opacity:.9;
+  }
+
+  /* ============ DINOS ============ */
+  .dino {
+    position:absolute; z-index:10; width:110px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center;
+    transition:transform .15s; will-change:left, top;
+    animation:dinoBob 2.2s ease-in-out infinite;
+  }
+  .dino:active { transform:scale(1.1); }
+  @keyframes dinoBob { 0%,100%{margin-top:0} 50%{margin-top:-5px} }
+  .dino .emoji { font-size:64px; line-height:1; filter:drop-shadow(0 6px 4px rgba(0,0,0,.25)); }
+  .dino.flying { animation:flyPath 3.5s ease-in-out infinite; z-index:12; }
+  @keyframes flyPath {
+    0%,100% { margin-top:-24px }
+    50%     { margin-top:-56px }
+  }
+  .dino .name-tag {
+    margin-top:2px; background:rgba(255,255,255,.92); border-radius:10px; padding:2px 10px;
+    font-size:14px; font-weight:bold; color:#4e342e; box-shadow:0 2px 4px rgba(0,0,0,.15);
+  }
+  .dino .hearts { font-size:14px; line-height:1; min-height:16px; }
+  .dino.hungry .emoji { animation:hungryShake .5s infinite; }
+  @keyframes hungryShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-6deg)} 75%{transform:rotate(6deg)} }
+  .dino.sad .emoji { filter:grayscale(.6) drop-shadow(0 6px 4px rgba(0,0,0,.25)); }
+  .dino.dead { animation:none; filter:grayscale(1); opacity:.55; }
+  .dino.dead .emoji { transform:rotate(90deg); }
+  .speech {
+    position:absolute; top:-34px; left:50%; transform:translateX(-50%);
+    background:#fff; border:3px solid #7b1fa2; color:#4e342e; border-radius:14px;
+    padding:4px 10px; font-size:14px; font-weight:bold; white-space:nowrap;
+    z-index:20; pointer-events:none;
+  }
+  .ripple { position:fixed; border:6px solid #fff; border-radius:50%; opacity:.8;
+    transform:translate(-50%,-50%); animation:rip .5s ease-out forwards; pointer-events:none; z-index:40; }
+  @keyframes rip { to { width:80px; height:80px; opacity:0; } }
+  .pop { position:fixed; transform:translate(-50%,-50%); font-size:30px; z-index:60;
+    animation:popUp .8s ease-out forwards; pointer-events:none; }
+  @keyframes popUp { to { transform:translate(-50%,-160%); opacity:0; } }
+
+  /* ============ SIDE INFO PANEL ============ */
+  #info-panel {
+    position:fixed; top:58px; right:0; bottom:0; width:330px; max-width:85vw; z-index:45;
+    background:rgba(255,249,231,.97); box-shadow:-4px 0 18px rgba(0,0,0,.18);
+    transform:translateX(105%); transition:transform .25s ease; padding:16px;
+    overflow-y:auto; border-left:6px solid #66bb6a;
+  }
+  #info-panel.open { transform:translateX(0); }
+  #info-panel h2 { color:#2e7d32; font-size:24px; margin-bottom:4px; display:flex; align-items:center; gap:8px; }
+  #info-panel .ip-type { font-size:14px; color:#7b1fa2; font-weight:bold; margin-bottom:10px; }
+  #info-close {
+    position:absolute; top:8px; right:8px; width:36px; height:36px; border:none; border-radius:50%;
+    background:#ef5350; color:#fff; font-size:18px; cursor:pointer; font-family:inherit;
+  }
+  .ip-emoji { font-size:64px; text-align:center; margin:6px 0; }
+  .ip-fact { font-size:16px; line-height:1.45; color:#4e342e; margin-bottom:10px; }
+  .ip-label { font-weight:bold; color:#1565c0; }
+  .ip-eat { background:#e8f5e9; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:15px; }
+  .ip-do  { background:#e3f2fd; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:15px; }
+  .ip-food { display:inline-block; font-size:22px; margin:2px; }
+
+  /* ============ FOOD TRAY ============ */
+  #food-tray {
+    position:fixed; left:50%; transform:translateX(-50%); bottom:10px; z-index:55;
+    display:flex; gap:6px; background:rgba(255,255,255,.9); border-radius:20px;
+    padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.2); flex-wrap:wrap; justify-content:center;
+    max-width:96vw;
+  }
+  .food-btn {
+    width:58px; height:58px; font-size:30px; border:none; border-radius:16px; cursor:pointer;
+    background:linear-gradient(#fff,#f1f8e9); box-shadow:0 4px 0 #c5e1a5; transition:transform .05s;
+    position:relative;
+  }
+  .food-btn:active { transform:translateY(4px); box-shadow:none; }
+  .food-btn .fn { position:absolute; bottom:-2px; left:0; right:0; font-size:10px; color:#558b2f; font-weight:bold; }
+
+  /* ============ PICKER MODAL ============ */
+  #picker-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:70; display:none;
+    align-items:center; justify-content:center; padding:16px;
+  }
+  #picker-overlay.open { display:flex; }
+  #picker {
+    background:#fffde7; border-radius:24px; padding:20px; max-width:560px; width:100%;
+    max-height:86vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,.3);
+    border:5px solid #ffb74d;
+  }
+  #picker h2 { color:#e65100; font-size:26px; text-align:center; margin-bottom:14px; }
+  .pick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .pick-card {
+    background:#fff; border-radius:18px; padding:12px 8px; text-align:center; cursor:pointer;
+    box-shadow:0 4px 0 #ffe0b2; border:3px solid #ffe0b2; transition:transform .08s;
+  }
+  .pick-card:active { transform:scale(.94); }
+  .pick-card:hover { border-color:#ffa726; }
+  .pick-card .pc-emoji { font-size:52px; }
+  .pick-card .pc-name { font-size:16px; font-weight:bold; color:#4e342e; }
+  .pick-card .pc-sub { font-size:12px; color:#7b1fa2; font-weight:bold; }
+  .pick-card.unavailable { opacity:.35; pointer-events:none; }
+  .picker-close { display:block; margin:14px auto 0; border:none; border-radius:16px;
+    padding:10px 30px; font-size:18px; background:#ef5350; color:#fff; cursor:pointer; font-family:inherit; }
+
+  /* ============ HELP / WELCOME ============ */
+  #help-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:80; display:none;
+    align-items:center; justify-content:center; padding:16px;
+  }
+  #help-overlay.open { display:flex; }
+  #help-box {
+    background:#fffde7; border-radius:24px; padding:22px; max-width:480px; width:100%;
+    box-shadow:0 10px 40px rgba(0,0,0,.35); border:5px solid #64b5f6; text-align:center;
+  }
+  #help-box h2 { color:#1565c0; font-size:26px; margin-bottom:10px; }
+  #help-box p { font-size:17px; color:#4e342e; margin:8px 0; line-height:1.5; }
+  #help-box .big { font-size:34px; }
+  #help-box button {
+    margin-top:12px; border:none; border-radius:18px; padding:12px 40px; font-size:20px;
+    background:linear-gradient(#81c784,#388e3c); color:#fff; cursor:pointer; font-family:inherit;
+    box-shadow:0 4px 0 #1b5e20;
+  }
+
+  @media (max-width: 720px) {
+    #topbar h1 { font-size:16px; }
+    #info-panel { width:290px; }
+    .dino { width:88px; }
+    .dino .emoji { font-size:50px; }
+    .dino .name-tag { font-size:12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= TOP BAR ======================= -->
+<div id="topbar">
+  <h1>🦖 Dino World</h1>
+  <span id="dino-count">0 dinos</span>
+  <button class="tb-btn" id="btn-hatch">🥚 Hatch a Dino!</button>
+  <button class="tb-btn" id="btn-sound" title="Sound on/off">🔊</button>
+  <button class="tb-btn" id="btn-help">❓ Help</button>
+</div>
+
+<!-- ======================= WORLD ======================= -->
+<div id="world">
+  <div class="sun"></div>
+  <div class="cloud" style="top:70px;  left:40px;  font-size:44px;">☁️</div>
+  <div class="cloud" style="top:120px; left:45%;  font-size:34px;">☁️</div>
+  <div class="cloud" style="top:60px;  left:75%;  font-size:40px;">☁️</div>
+  <div class="mountain" style="left:30%; font-size:90px;">⛰️</div>
+  <div class="mountain" style="left:42%; font-size:60px; opacity:.7;">🏔️</div>
+  <div class="volcano" style="font-size:70px;">🌋</div>
+  <div class="cave"></div>
+  <div class="tree" style="left:60%; font-size:55px;">🌳</div>
+  <div class="tree" style="left:70%; font-size:40px;">🌴</div>
+  <div class="tree" style="left:26%; font-size:45px; bottom:44%;">🌲</div>
+  <div id="ground-band"></div>
+  <div id="pond"></div>
+  <div id="dinos-layer"></div>
+</div>
+
+<!-- ======================= SIDE INFO PANEL ======================= -->
+<div id="info-panel">
+  <button id="info-close">✖</button>
+  <div id="info-content"></div>
+</div>
+
+<!-- ======================= FOOD TRAY ======================= -->
+<div id="food-tray"></div>
+
+<!-- ======================= PICKER MODAL ======================= -->
+<div id="picker-overlay">
+  <div id="picker">
+    <h2>🥚 Pick a Dino Egg! 🥚</h2>
+    <div class="pick-grid" id="pick-grid"></div>
+    <button class="picker-close">Close</button>
+  </div>
+</div>
+
+<!-- ======================= HELP ======================= -->
+<div id="help-overlay">
+  <div id="help-box">
+    <h2>Welcome to Dino World! 🦕</h2>
+    <p class="big">🥚 → 🦖</p>
+    <p><b>1.</b> Tap <b>Hatch a Dino</b> and pick an egg!</p>
+    <p><b>2.</b> Tap a dino — it talks and roars!</p>
+    <p><b>3.</b> Tap a food 🍖🥬 then tap your dino to feed it.</p>
+    <p><b>4.</b> Happy dinos grow BIG! Hungry dinos get sad…
+      and very hungry dinos fly away to dino heaven 🕊️.</p>
+    <p><b>5.</b> Tap the ❓ in a dino's card to learn about it!</p>
+    <button id="help-ok">Let's Play! 🎉</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DINO WORLD — a playful dino pet land for little kids
+   Everything is local: no server, no accounts, works offline.
+   ===================================================================== */
+
+/* ---------------- Dinosaur encyclopedia ---------------- */
+const DINO_TYPES = [
+  {
+    id: "t-rex", name: "T-Rex", emoji: "🦖", flying: false,
+    sound: "grrr-ROAR!",
+    says: ["I am the king!", "My teeth are SO big!", "ROAAAR!", "I love running!"],
+    fact: "T-Rex was one of the biggest meat-eating dinosaurs ever! It had tiny arms and giant teeth.",
+    eats: "meat",
+    foods: ["meat", "fish"],
+    does: "T-Rex loved to chase and hunt other dinosaurs.",
+    maxCount: 4,
+    color: "#2e7d32"
+  },
+  {
+    id: "triceratops", name: "Triceratops", emoji: "🦕", flying: false,
+    sound: "moooonk!",
+    says: ["I have three horns!", "I eat yummy plants.", "My horns are strong!", "Let's munch!"],
+    fact: "Triceratops had three horns and a big frill on its head, like a crown!",
+    eats: "plants",
+    foods: ["leaf", "fruit"],
+    does: "Triceratops used its horns to protect its friends.",
+    maxCount: 3,
+    color: "#795548"
+  },
+  {
+    id: "stegosaurus", name: "Stegosaurus", emoji: "🦕", flying: false,
+    sound: "thump-thump!",
+    says: ["Look at my plates!", "I'm spiky!", "Slow and steady!", "Yum, leaves!"],
+    fact: "Stegosaurus had big bony plates on its back and a spiky tail!",
+    eats: "plants",
+    foods: ["leaf", "fruit"],
+    does: "Stegosaurus waved its spiky tail to scare away bad dinos.",
+    maxCount: 3,
+    color: "#0288d1"
+  },
+  {
+    id: "brontosaurus", name: "Brontosaurus", emoji: "🦕", flying: false,
+    sound: "mmm-AAAAH!",
+    says: ["I have a looong neck!", "I eat treetops!", "I'm as big as a house!", "Hello up there!"],
+    fact: "Brontosaurus was HUGE with a very long neck to reach tall trees.",
+    eats: "plants",
+    foods: ["leaf", "fruit"],
+    does: "Brontosaurus munched leaves from the very top of trees.",
+    maxCount: 3,
+    color: "#6a1b9a"
+  },
+  {
+    id: "pterodactyl", name: "Pterodactyl", emoji: "🦅", flying: true,
+    sound: "screeee-EEK!",
+    says: ["I can FLY!", "Wheee, up in the sky!", "I swoop and dive!", "Look at my wings!"],
+    fact: "Pterodactyl could fly high in the sky with big wings, long before birds!",
+    eats: "fish",
+    foods: ["fish"],
+    does: "Pterodactyl swooped over water to catch fish for dinner.",
+    maxCount: 3,
+    color: "#5d4037"
+  },
+  {
+    id: "ankylosaurus", name: "Ankylosaurus", emoji: "🦎", flying: false,
+    sound: "clank-clunk!",
+    says: ["I'm a walking tank!", "I have armor!", "Nothing hurts me!", "Bonk! My club tail!"],
+    fact: "Ankylosaurus was covered in armor and had a club for a tail!",
+    eats: "plants",
+    foods: ["leaf", "fruit"],
+    does: "Ankylosaurus was like a dinosaur tank — bumpy and tough.",
+    maxCount: 3,
+    color: "#37474f"
+  },
+  {
+    id: "raptor", name: "Velociraptor", emoji: "🦎", flying: false,
+    sound: "yip-yip-RAWK!",
+    says: ["I'm super fast!", "Zoom zoom!", "I hunt with my friends!", "Clever girl!"],
+    fact: "Velociraptor was small but super fast and very clever.",
+    eats: "meat",
+    foods: ["meat", "egg"],
+    does: "Velociraptor hunted in packs with its fast legs and tickly toe claws.",
+    maxCount: 3,
+    color: "#e65100"
+  },
+  {
+    id: "parasaurolophus", name: "Parasaurolophus", emoji: "🦆", flying: false,
+    sound: "tooooot!",
+    says: ["Toot toot!", "I have a trumpet head!", "I can talk far away!", "Bloop!"],
+    fact: "Parasaurolophus had a long tube on its head and could toot like a trumpet!",
+    eats: "plants",
+    foods: ["leaf", "fruit"],
+    does: "Parasaurolophus tooted loudly to call its dino friends far away.",
+    maxCount: 3,
+    color: "#00838f"
+  }
+];
+
+/* ---------------- Food menu ---------------- */
+const FOODS = [
+  { id: "meat",  emoji: "🍖", name: "Meat" },
+  { id: "leaf",  emoji: "🥬", name: "Leaves" },
+  { id: "fruit", emoji: "🍎", name: "Fruit" },
+  { id: "fish",  emoji: "🐟", name: "Fish" },
+  { id: "egg",   emoji: "🥚", name: "Egg" }
+];
+
+/* ---------------- Game state ---------------- */
+let dinos = [];          // live dino pets
+let soundOn = true;
+let selectedFood = null; // food chosen in tray
+let eggSequencer = 0;
+let idSequencer = 0;
+
+const worldEl = document.getElementById("world");
+const dinosLayer = document.getElementById("dinos-layer");
+const dinoCountEl = document.getElementById("dino-count");
+const infoPanel = document.getElementById("info-panel");
+const infoContent = document.getElementById("info-content");
+const foodTray = document.getElementById("food-tray");
+
+/* ---------------- Sound (WebAudio — no files needed) ---------------- */
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function beep(freq, dur, type = "sine", when = 0, vol = 0.18) {
+  if (!soundOn) return;
+  ensureAudio();
+  const t = audioCtx.currentTime + when;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function roarSound() { // big dino roar: descending saw
+  if (!soundOn) return;
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(70, t + 0.6);
+  g.gain.setValueAtTime(0.22, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + 0.75);
+}
+function squawkSound() { // flying dino screech
+  if (!soundOn) return;
+  ensureAudio();
+  beep(1100, .12, "square", 0, .12);
+  beep(900,  .14, "square", .12, .12);
+  beep(1200, .18, "square", .26, .12);
+}
+function munchSound() {
+  beep(300, .07, "square", 0, .15);
+  beep(240, .07, "square", .09, .15);
+}
+function happySound() {
+  beep(523, .12, "triangle", 0);
+  beep(659, .12, "triangle", .13);
+  beep(784, .2,  "triangle", .26);
+}
+function sadSound() {
+  beep(392, .18, "triangle", 0);
+  beep(330, .25, "triangle", .2);
+}
+function hatchSound() {
+  beep(600, .1, "square", 0, .12);
+  beep(800, .1, "square", .15, .12);
+  beep(1000, .18, "square", .3, .12);
+}
+
+/* ---------------- Speech (talk & read aloud) ---------------- */
+function speak(text) {
+  if (!soundOn || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = .95; u.pitch = 1.3; u.lang = "en-US";
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function dinoMakeSound(d) {
+  if (d.flying) squawkSound(); else roarSound();
+  speak("RAWR! I am " + d.name + "! " + d.say);
+}
+
+/* ---------------- Speech bubble ---------------- */
+function bubble(dinoEl, text) {
+  const old = dinoEl.querySelector(".speech");
+  if (old) old.remove();
+  const s = document.createElement("div");
+  s.className = "speech";
+  s.textContent = text;
+  dinoEl.appendChild(s);
+  setTimeout(() => s.remove(), 2600);
+}
+
+/* ---------------- Ripple / pop effects ---------------- */
+function ripple(x, y, color) {
+  const r = document.createElement("div");
+  r.className = "ripple";
+  if (color) r.style.borderColor = color;
+  r.style.left = x + "px"; r.style.top = y + "px";
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+function popEmoji(x, y, emoji) {
+  const p = document.createElement("div");
+  p.className = "pop"; p.textContent = emoji;
+  p.style.left = x + "px"; p.style.top = y + "px";
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 900);
+}
+
+/* ---------------- Dino lifecycle ----------------
+   hunger: 100 = full & happy → drops over time.
+   stages: baby (small) → grown (big) when fed well (fedCount >= 5)
+   hunger <= 0 → dino "flies to dino heaven" (kid-friendly 'die').
+   ------------------------------------------------------------------ */
+const HUNGER_TICK_MS = 4000;    // hunger ticks every 4s so kids can see change
+const HUNGER_DECAY = 2;         // gentle decay: ~3.5 min from full to empty
+const GROWN_AT_FEEDS = 5;
+
+function createDino(typeId) {
+  const t = DINO_TYPES.find(x => x.id === typeId);
+  const rect = worldEl.getBoundingClientRect();
+  const isFly = t.flying;
+  // land dinos stand on the grass (clear of the food tray); flyers float in the sky
+  const x = 60 + Math.random() * Math.max(120, rect.width - 220);
+  const y = isFly
+    ? 40 + Math.random() * (rect.height * 0.32)
+    : rect.height * 0.50 + Math.random() * (rect.height * 0.16);
+  return {
+    uid: "d" + (++idSequencer),
+    type: t.id, name: t.name, emoji: t.emoji, flying: isFly,
+    color: t.color, sound: t.sound, foods: t.foods,
+    hunger: 100, fedCount: 0, grown: false, alive: true, grumpy: 0,
+    x, y, egg: ++eggSequencer, eggTaps: 0, hatched: false
+  };
+}
+
+function dinoEl(d) { return document.querySelector('[data-uid="' + d.uid + '"]'); }
+
+function renderDino(d) {
+  let el = dinoEl(d);
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "dino";
+    el.dataset.uid = d.uid;
+    el.innerHTML =
+      '<div class="speech" style="display:none"></div>' +
+      '<div class="emoji"></div>' +
+      '<div class="name-tag"></div>' +
+      '<div class="hearts"></div>';
+    el.addEventListener("pointerdown", ev => tapDino(d, ev));
+    dinosLayer.appendChild(el);
+    d.el = el;
+  }
+  const t = DINO_TYPES.find(x => x.id === d.type);
+  const size = d.grown ? (d.flying ? 84 : 96) : (d.flying ? 46 : 56);
+  el.style.left = d.x + "px";
+  el.style.top = d.y + "px";
+  el.style.width = size + "px";
+  el.classList.toggle("flying", d.flying);
+  el.classList.toggle("dead", !d.alive);
+  el.classList.toggle("hungry", d.alive && d.hunger < 45);
+  el.classList.toggle("sad", d.alive && d.hunger < 25);
+  const em = el.querySelector(".emoji");
+  em.style.fontSize = size + "px";
+  em.textContent = d.alive ? (d.hatched ? t.emoji : "🥚") : t.emoji;
+  el.querySelector(".name-tag").textContent = d.name + (d.grown ? " 💪" : " 🐣");
+  const hearts = d.alive
+    ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔")
+    : "🕊️";
+  el.querySelector(".hearts").textContent = hearts;
+  return el;
+}
+
+function renderAll() {
+  dinosLayer.innerHTML = "";
+  dinos.forEach(d => renderDino(d));
+  dinoCountEl.textContent = dinos.filter(d => d.alive).length + " dinos";
+}
+
+function updateHearts(d) {
+  const el = dinoEl(d);
+  if (!el) return;
+  el.querySelector(".hearts").textContent =
+    d.alive ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔") : "🕊️";
+  el.classList.toggle("hungry", d.alive && d.hunger < 45);
+  el.classList.toggle("sad", d.alive && d.hunger < 25);
+}
+
+/* ---------------- Hatching (tap egg 3 times) ---------------- */
+function placeEgg(d) {
+  d.hatched = false;
+  renderDino(d);
+  bubble(dinoEl(d), "Tap me! 🥚");
+}
+function eggTap(d, ev) {
+  d.eggTaps++;
+  hatchSound();
+  ripple(ev.clientX, ev.clientY, "#fdd835");
+  popEmoji(ev.clientX, ev.clientY - 30, "✨");
+  if (d.eggTaps === 1) bubble(dinoEl(d), "Tap again! 🥚");
+  if (d.eggTaps >= 3) {
+    d.hatched = true;
+    hatchSound(); happySound();
+    const t = DINO_TYPES.find(x => x.id === d.type);
+    bubble(dinoEl(d), "POP! Hi, I'm " + t.name + "! 🎉");
+    roarSound();
+    speak("Pop! Hello! I am " + t.name + "!");
+    setTimeout(() => renderDino(d), 50);
+  }
+}
+
+/* ---------------- Tap a dino ---------------- */
+function tapDino(d, ev) {
+  if (!d.alive) return;
+  if (!d.hatched) { eggTap(d, ev); return; }
+  ev.stopPropagation();
+
+  // feeding mode: a food is selected in the tray
+  if (selectedFood) {
+    feedDino(d, selectedFood, ev.clientX, ev.clientY);
+    return;
+  }
+  // normal tap: sound + chat
+  const t = DINO_TYPES.find(x => x.id === d.type);
+  d.say = t.says[Math.floor(Math.random() * t.says.length)];
+  dinoMakeSound(d);
+  bubble(dinoEl(d), d.say);
+  ripple(ev.clientX, ev.clientY, "#fff");
+}
+
+/* ---------------- Feeding ---------------- */
+function feedDino(d, foodId, x, y) {
+  const t = DINO_TYPES.find(x => x.id === d.type);
+  const el = dinoEl(d);
+  if (d.foods.includes(foodId)) {
+    d.hunger = Math.min(100, d.hunger + 18);
+    d.fedCount++;
+    munchSound(); happySound();
+    popEmoji(x, y - 20, FOODS.find(f => f.id === foodId).emoji);
+    bubble(el, "Yummy! 😋");
+    speak("Yummy yummy! Thank you!");
+    if (!d.grown && d.fedCount >= GROWN_AT_FEEDS) {
+      d.grown = true;
+      setTimeout(() => {
+        happySound();
+        bubble(dinoEl(d), "I grew BIG! 💪");
+        speak("Look! I grew big and strong!");
+        renderDino(d);
+      }, 900);
+    }
+  } else {
+    // wrong food → gentle funny refusal
+    sadSound();
+    popEmoji(x, y - 20, "🙅");
+    bubble(el, "Yuck! I eat " + foodLabel(t.foods) + "!");
+    speak("Yuck! I like " + foodLabel(t.foods) + " better!");
+    d.grumpy++;
+  }
+  updateHearts(d);
+  clearFoodSelection();
+}
+
+function foodLabel(foodIds) {
+  return foodIds.map(id => FOODS.find(f => f.id === id).emoji + " " + FOODS.find(f => f.id === id).name).join(" or ");
+}
+
+/* ---------------- Lifecycle loop ---------------- */
+setInterval(() => {
+  dinos.forEach(d => {
+    if (!d.alive || !d.hatched) return;
+    d.hunger -= HUNGER_DECAY;
+    if (d.hunger <= 0) {
+      d.alive = false;
+      sadSound();
+      const el = dinoEl(d);
+      if (el) bubble(el, "Bye-bye… flying to dino heaven 🕊️");
+      speak("Oh no! " + d.name + " was too hungry and flew away to dino heaven.");
+      setTimeout(() => { if (!d.alive) removeDino(d.uid); }, 6000);
+      renderAll();
+    } else if (d.hunger < 25 && Math.random() < .5) {
+      const el = dinoEl(d);
+      if (el) bubble(el, "I'm hungry! 🍽️");
+      speak(d.name + " is hungry!");
+    }
+    updateHearts(d);
+  });
+}, HUNGER_TICK_MS);
+
+function removeDino(uid) {
+  const el = document.querySelector('[data-uid="' + uid + '"]');
+  if (el) el.remove();
+  dinos = dinos.filter(d => d.uid !== uid);
+  dinoCountEl.textContent = dinos.filter(d => d.alive).length + " dinos";
+}
+
+/* ---------------- Info panel (the "side panel") ---------------- */
+function showInfo(typeId) {
+  const t = DINO_TYPES.find(x => x.id === typeId);
+  infoContent.innerHTML = `
+    <h2><span style="font-size:40px">${t.emoji}</span> ${t.name}</h2>
+    <div class="ip-type">${t.flying ? "🕊️ Flying reptile" : "🦶 Land dinosaur"}</div>
+    <div class="ip-emoji">${t.emoji}</div>
+    <div class="ip-fact">${t.fact}</div>
+    <div class="ip-do"><span class="ip-label">What do they do?</span><br>${t.does}</div>
+    <div class="ip-eat"><span class="ip-label">What do they eat?</span><br>
+      <span class="ip-food">${t.foods.map(f => FOODS.find(x => x.id === f).emoji).join(" ")}</span><br>
+      ${t.eats === "meat" ? "🍗 Meat — a hunter!" : t.eats === "fish" ? "🐟 Fish — a fisher!" : "🥬 Plants — a gentle muncher!"}
+    </div>
+    <button class="tb-btn" style="background:linear-gradient(#64b5f6,#1976d2);width:100%;justify-content:center"
+      onclick='speakFact("${t.id}")'>🔊 Read to me</button>
+  `;
+  infoPanel.classList.add("open");
+}
+function speakFact(typeId) {
+  const t = DINO_TYPES.find(x => x.id === typeId);
+  ensureAudio();
+  speak(`This is ${t.name}. ${t.fact} ${t.does} ${t.name} loves to eat ${t.eats}.`);
+}
+document.getElementById("info-close").addEventListener("click", () => infoPanel.classList.remove("open"));
+
+/* Long-press (or the ❓ chip) opens info; kids mostly tap, so also show info button in bubble) */
+let pressTimer = null;
+document.addEventListener("pointerdown", ev => {
+  const dinoElBox = ev.target.closest(".dino");
+  if (!dinoElBox) return;
+  const d = dinos.find(x => x.uid === dinoElBox.dataset.uid);
+  if (!d || !d.hatched) return;
+  pressTimer = setTimeout(() => {
+    showInfo(d.type);
+    pressTimer = null;
+  }, 700);
+});
+document.addEventListener("pointerup", () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; });
+document.addEventListener("pointermove", () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; });
+
+/* ---------------- Egg picker ---------------- */
+const pickerOverlay = document.getElementById("picker-overlay");
+const pickGrid = document.getElementById("pick-grid");
+
+function openPicker() {
+  pickGrid.innerHTML = "";
+  DINO_TYPES.forEach(t => {
+    const count = dinos.filter(d => d.type === t.id && d.alive).length;
+    const left = t.maxCount - count;
+    const card = document.createElement("div");
+    card.className = "pick-card" + (left <= 0 ? " unavailable" : "");
+    card.innerHTML =
+      `<div class="pc-emoji">🥚</div>
+       <div class="pc-name">${t.emoji} ${t.name}</div>
+       <div class="pc-sub">${t.flying ? "🕊️ flies in the sky" : "🦶 walks the land"}</div>
+       <div style="font-size:12px;color:${left > 0 ? "#2e7d32" : "#c62828"};font-weight:bold">
+         ${left > 0 ? left + " egg" + (left > 1 ? "s" : "") + " left!" : "all hatched!"}
+       </div>`;
+    card.addEventListener("click", () => {
+      if (left <= 0) return;
+      hatchSound();
+      const d = createDino(t.id);
+      dinos.push(d);
+      placeEgg(d);
+      dinoCountEl.textContent = dinos.filter(x => x.alive).length + " dinos";
+      closePicker();
+    });
+    pickGrid.appendChild(card);
+  });
+  pickerOverlay.classList.add("open");
+}
+function closePicker() { pickerOverlay.classList.remove("open"); }
+document.getElementById("btn-hatch").addEventListener("click", openPicker);
+pickerOverlay.addEventListener("click", ev => { if (ev.target === pickerOverlay) closePicker(); });
+document.querySelector(".picker-close").addEventListener("click", closePicker);
+
+/* ---------------- Food tray ---------------- */
+FOODS.forEach(f => {
+  const b = document.createElement("button");
+  b.className = "food-btn";
+  b.title = f.name;
+  b.innerHTML = f.emoji + '<span class="fn">' + f.name + "</span>";
+  b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    if (selectedFood === f.id) { clearFoodSelection(); return; }
+    clearFoodSelection();
+    selectedFood = f.id;
+    b.style.background = "linear-gradient(#ffe082,#ffca28)";
+    b.style.boxShadow = "0 4px 0 #ffa000";
+    beep(700, .08, "triangle");
+    toast("Now tap a dino to feed it " + f.emoji + f.name + "!");
+  });
+  b.dataset.food = f.id;
+  foodTray.appendChild(b);
+});
+function clearFoodSelection() {
+  selectedFood = null;
+  document.querySelectorAll(".food-btn").forEach(b => {
+    b.style.background = "linear-gradient(#fff,#f1f8e9)";
+    b.style.boxShadow = "0 4px 0 #c5e1a5";
+  });
+}
+document.addEventListener("pointerdown", ev => {
+  if (!ev.target.closest("#food-tray") && !ev.target.closest(".dino") && !ev.target.closest("#info-panel")) {
+    clearFoodSelection();
+  }
+});
+
+function toast(msg) {
+  const old = document.querySelector(".toast");
+  if (old) old.remove();
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  el.style.cssText =
+    "position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:rgba(79,55,48,.92);" +
+    "color:#fff;padding:10px 18px;border-radius:16px;font-size:15px;z-index:65;font-family:inherit;" +
+    "box-shadow:0 4px 12px rgba(0,0,0,.3);pointer-events:none";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+/* ---------------- Top-bar buttons ---------------- */
+document.getElementById("btn-sound").addEventListener("click", ev => {
+  soundOn = !soundOn;
+  ev.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+  if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+});
+document.getElementById("btn-help").addEventListener("click", () => {
+  document.getElementById("help-overlay").classList.add("open");
+});
+document.getElementById("help-ok").addEventListener("click", () => {
+  document.getElementById("help-overlay").classList.remove("open");
+  ensureAudio();
+});
+
+/* ---------------- Gentle wandering ---------------- */
+setInterval(() => {
+  dinos.forEach(d => {
+    if (!d.alive || !d.hatched) return;
+    const rect = worldEl.getBoundingClientRect();
+    const dx = (Math.random() - .5) * (d.flying ? 140 : 90);
+    const dy = (Math.random() - .5) * (d.flying ? 60 : 14);
+    d.x = Math.max(10, Math.min(rect.width - 110, d.x + dx));
+    d.y = d.flying
+      ? Math.max(20, Math.min(rect.height * .38, d.y + dy))
+      : Math.max(rect.height * .55, Math.min(rect.height - 110, d.y + dy));
+    const el = dinoEl(d);
+    if (el) {
+      el.style.transition = "left 1.4s ease-in-out, top 1.4s ease-in-out";
+      el.style.left = d.x + "px";
+      el.style.top = d.y + "px";
+      el.style.zIndex = Math.round(d.y);
+    }
+  });
+}, 3000);
+
+/* ---------------- Long-press on info — also add an info hint chip per dino ---------------- */
+setInterval(() => {
+  dinos.forEach(d => {
+    if (!d.alive) return;
+    const el = dinoEl(d);
+    if (el && !el.querySelector(".info-chip") && d.hatched) {
+      const chip = document.createElement("div");
+      chip.className = "info-chip";
+      chip.textContent = "❓";
+      chip.title = "Learn about " + d.name;
+      chip.style.cssText =
+        "position:absolute;top:-14px;right:-8px;background:#64b5f6;color:#fff;width:26px;height:26px;" +
+        "border-radius:50%;text-align:center;line-height:26px;font-size:15px;font-weight:bold;" +
+        "cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.3);z-index:22";
+      chip.addEventListener("pointerdown", ev => {
+        ev.stopPropagation();
+        showInfo(d.type);
+        beep(880, .08, "triangle");
+      });
+      el.appendChild(chip);
+    }
+    const el2 = dinoEl(d);
+    if (el2 && !d.hatched) {
+      const chip = el2.querySelector(".info-chip");
+      if (chip) chip.remove();
+    }
+  });
+}, 1200);
+
+/* ---------------- Show welcome on first load ---------------- */
+window.addEventListener("load", () => {
+  document.getElementById("help-overlay").classList.add("open");
+});
+
+/* unlock audio on first interaction (mobile browsers) */
+document.addEventListener("pointerdown", function unlock() {
+  ensureAudio();
+  document.removeEventListener("pointerdown", unlock);
+}, { once: true });
+</script>
+</body>
+</html>
