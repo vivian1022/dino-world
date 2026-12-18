@@ -212,6 +212,7 @@
   .meter .fill.hunger { background:linear-gradient(90deg,#ff7043,#ffa270); }
   .meter .fill.happy  { background:linear-gradient(90deg,#ab47bc,#ce93d8); }
   .meter .fill.clean  { background:linear-gradient(90deg,#29b6f6,#81d4fa); }
+  .meter .fill.potty  { background:linear-gradient(90deg,#26a69a,#80cbc4); }
   .meter .fill.energy { background:linear-gradient(90deg,#66bb6a,#a5d6a7); }
   .meter-row .mv { font-size:12px; font-weight:bold; color:#8d6e63; width:38px; text-align:right; }
 
@@ -236,6 +237,14 @@
     content:"🦟"; position:absolute; top:-6px; left:8px; font-size:16px; z-index:5;
     animation:flit 2.6s ease-in-out infinite;
   }
+  /* potty urgency: dino wiggles with legs crossed */
+  .dino.potty-urgent .body { animation:pottdance 0.4s ease-in-out infinite; }
+  @keyframes pottdance {
+    0%,100% { transform:rotate(0) translateY(0); }
+    25%     { transform:rotate(-5deg) translateY(-3px); }
+    75%     { transform:rotate(5deg) translateY(-3px); }
+  }
+  .dino.potty-urgent .mood { animation:pottdance 0.6s ease-in-out infinite; }
 
   /* ============ NAME PROMPT (on hatch) ============ */
   #name-overlay {
@@ -481,6 +490,7 @@
   <div class="sc-actions">
     <button style="background:linear-gradient(#ffb74d,#f57c00)" data-act="feed">🍖 Feed</button>
     <button style="background:linear-gradient(#4fc3f7,#0288d1)" data-act="bath">🛁 Bath</button>
+    <button style="background:linear-gradient(#26a69a,#00796b)" data-act="potty">🚽 Potty</button>
     <button style="background:linear-gradient(#66bb6a,#2e7d32)" data-act="play">🎉 Play</button>
     <button style="background:linear-gradient(#64b5f6,#1976d2)" data-act="info">📖 Info</button>
   </div>
@@ -526,7 +536,8 @@
     <p><b>3.</b> Tap a food 🍖🥬 then tap your dino to feed it.</p>
     <p><b>4.</b> Tap the <b>Water Park 🌊, Slide 🛝, Swing, Trampoline, Ball Pit or Bath 🛁</b>
        and a dino will run over to play! Playing makes dinos happy.</p>
-    <p><b>5.</b> Dinos poo 💩 — tap the poo to clean it, or take them to the <b>Bath 🛁</b>!</p>
+    <p><b>5.</b> After eating, dinos need the <b>Potty 🚽</b>! When you see 🚽 and a wiggle,
+       tap the <b>Potty Spot</b> fast — great job! ⭐ Too slow = a poo accident 💩 (tap it to clean).</p>
     <p><b>6.</b> Feed a dino 5 times and it grows BIG. If a dino gets too hungry…
       it rests in the memorial garden 🪦🕊️.</p>
     <p><b>6.</b> Tap the ❓ on a dino to learn all about it!</p>
@@ -916,6 +927,25 @@ const ATTRACTIONS = [
       </g>
       <path d="M92 108 q8 -8 16 0" fill="none" stroke="#81d4fa" stroke-width="5" stroke-linecap="round"/>
     </svg>`
+  },
+  {
+    id: "potty", name: "Potty Spot", x: 60, y: 43, w: 140,
+    lines: ["Psssss… tinkle! 🚽", "All done! ✨", "Phew! 🎉"],
+    art: `
+    <svg viewBox="0 0 200 130">
+      <ellipse cx="100" cy="120" rx="55" ry="7" fill="#00000022"/>
+      <path d="M64 44 L136 44 Q136 84 124 96 L76 96 Q64 84 64 44Z" fill="#fff" stroke="#90a4ae" stroke-width="5"/>
+      <ellipse cx="100" cy="46" rx="36" ry="12" fill="#e1f5fe" stroke="#90a4ae" stroke-width="4"/>
+      <ellipse cx="100" cy="46" rx="26" ry="8" fill="#81d4fa"/>
+      <ellipse cx="100" cy="46" rx="18" ry="5" fill="#4fc3f7"/>
+      <rect x="70" y="28" width="60" height="16" rx="8" fill="#eceff1" stroke="#90a4ae" stroke-width="4"/>
+      <rect x="118" y="18" width="14" height="12" rx="4" fill="#b0bec5"/>
+      <ellipse cx="80" cy="102" rx="20" ry="8" fill="#eceff1" stroke="#90a4ae" stroke-width="4"/>
+      <ellipse cx="122" cy="102" rx="20" ry="8" fill="#eceff1" stroke="#90a4ae" stroke-width="4"/>
+      <circle class="stink" cx="152" cy="30" r="7" fill="none" stroke="#b0bec5" stroke-width="3" opacity=".8"/>
+      <text x="42" y="34" font-size="30" text-anchor="middle">⭐</text>
+      <text x="163" y="56" font-size="24" text-anchor="middle">✨</text>
+    </svg>`
   }
 ];
 
@@ -1096,7 +1126,6 @@ function splashRings(at) {
 const HUNGER_TICK_MS = 4000;   // hunger ticks every 4s so kids see change
 const HUNGER_DECAY = 2;        // ~3.5 min from full to empty
 const GROWN_AT_FEEDS = 5;
-const POO_CHANCE = 0.16;       // chance per tick that a dino poops
 const CLEAN_DECAY = 2;         // cleanliness drops when poo is around
 const POO_LEVEL = 4;           // each pile of poo makes dino this much dirtier
 
@@ -1115,6 +1144,8 @@ function createDino(typeId) {
     foods: t.foods,
     hunger: 100, happiness: 80, cleanliness: 100, energy: 100,
     fedCount: 0, grown: false, alive: true, poos: 0,
+    pottyUrge: 0,        // 0 = no urge; grows after eating; >100 = accident
+    pottyScore: 0,       // successful potty trips (for the training game)
     x, y, facing: 1, eggTaps: 0, hatched: false, busy: false
   };
 }
@@ -1172,15 +1203,6 @@ function renderDino(d) {
   return el;
 }
 
-function moodIcon(d) {
-  if (!d.hunger || !d.hatched) return "";
-  if (d.poos > 0 || d.cleanliness < 35) return "💩";
-  if (d.hunger < 30) return "🍽️";
-  if (d.happiness < 30) return "😢";
-  if (d.happiness > 75 && d.cleanliness > 70) return "😊";
-  return "";
-}
-
 function renderAll() {
   dinosLayer.innerHTML = "";
   dinos.forEach(d => renderDino(d));
@@ -1195,6 +1217,7 @@ function updateHearts(d) {
     ? (d.hunger > 75 ? "💚💚" : d.hunger > 45 ? "💛" : d.hunger > 25 ? "🧡" : "💔") : "🕊️";
   el.classList.toggle("hungry", d.alive && d.hunger < 45 && d.hatched);
   el.classList.toggle("sad", d.alive && d.hunger < 25 && d.hatched);
+  el.classList.toggle("potty-urgent", hasPottyUrge(d));
   const mood = el.querySelector(".mood");
   if (mood) mood.textContent = moodIcon(d);
 }
@@ -1290,8 +1313,17 @@ function meterRows(d) {
     { icon: "🍖", label: "Hunger", v: d.hunger, cls: "hunger", word: hungerWord(d.hunger) },
     { icon: "😊", label: "Happy",  v: d.happiness, cls: "happy",  word: moodWord(d.happiness) },
     { icon: "🛁", label: "Clean",  v: d.cleanliness, cls: "clean", word: cleanWord(d) },
+    { icon: "🚽", label: "Potty",  v: pottyMeterV(d), cls: "potty", word: pottyWord(d) },
     { icon: "⚡", label: "Energy", v: d.energy, cls: "energy", word: d.energy > 70 ? "Zoomy" : d.energy > 35 ? "OK" : "Tired" }
   ];
+}
+/* the potty meter shows how urgent the need is (empty = fine, filling = gotta go!) */
+function pottyMeterV(d) { return Math.max(0, Math.min(100, d.pottyUrge)); }
+function pottyWord(d) {
+  if (d.pottyUrge <= 0) return "No need";
+  if (d.pottyUrge <= 40) return "Maybe…";
+  if (d.pottyUrge <= 60) return "Gotta go!";
+  return "HURRY! 🚽";
 }
 function hungerWord(v) { return v > 70 ? "Full" : v > 45 ? "Peckish" : v > 25 ? "Hungry" : "Starving!"; }
 function moodWord(v)   { return v > 70 ? "Happy!" : v > 45 ? "OK" : v > 25 ? "Sad" : "Very sad"; }
@@ -1333,6 +1365,10 @@ statusCard.querySelectorAll(".sc-actions button").forEach(btn => {
     } else if (act === "bath") {
       giveBath(d);
       refreshStatus();
+    } else if (act === "potty") {
+      const potty = ATTRACTIONS.find(a => a.id === "potty");
+      closeStatus();
+      if (potty) sendDinoToPlay(potty);
     } else if (act === "play") {
       const free = ATTRACTIONS.filter(a => !a.busyEl);
       if (free.length) { closeStatus(); sendDinoToPlay(free[Math.floor(Math.random() * free.length)]); }
@@ -1352,6 +1388,11 @@ function feedDino(d, foodId, x, y) {
     d.hunger = Math.min(100, d.hunger + 18);
     d.happiness = Math.min(100, d.happiness + 10);
     d.fedCount++;
+    // digestion begins → the potty urge will build soon
+    if (d.pottyUrge === 0) {
+      d.pottyUrge = 20 + Math.random() * 30;
+      setTimeout(() => updatePottyUrgency(d), 100);
+    }
     munchSound(); happySound();
     popEmoji(x, y - 20, FOODS.find(f => f.id === foodId).emoji);
     bubble(el, "Yummy! 😋");
@@ -1377,7 +1418,7 @@ function feedDino(d, foodId, x, y) {
   clearFoodSelection();
 }
 
-/* ---------------- Poo & bath ---------------- */
+/* ---------------- Poo & potty training ---------------- */
 const POO_SVG = `
 <svg viewBox="0 0 60 50">
   <path d="M30 12 Q40 12 40 22 Q40 28 34 28 Q38 34 30 34 Q22 34 26 28 Q20 28 20 22 Q20 12 30 12Z" fill="#8d6e63"/>
@@ -1386,7 +1427,30 @@ const POO_SVG = `
   <circle cx="27" cy="18" r="2.5" fill="#fff" opacity=".35"/>
 </svg>`;
 
-function spawnPoo(d) {
+/* dino wiggles and shows 🚽 when it needs the potty */
+function hasPottyUrge(d) {
+  return d.alive && d.hatched && d.pottyUrge > 60 && d.pottyUrge <= 100;
+}
+
+function updatePottyUrgency(d) {
+  const el = dinoEl(d);
+  if (!el) return;
+  el.classList.toggle("potty-urgent", hasPottyUrge(d));
+  const mood = el.querySelector(".mood");
+  if (mood) mood.textContent = moodIcon(d);
+}
+
+function moodIcon(d) {
+  if (!d.hunger || !d.hatched) return "";
+  if (hasPottyUrge(d)) return "🚽";
+  if (d.poos > 0 || d.cleanliness < 35) return "💩";
+  if (d.hunger < 30) return "🍽️";
+  if (d.happiness < 30) return "😢";
+  if (d.happiness > 75 && d.cleanliness > 70) return "😊";
+  return "";
+}
+
+function spawnPooPile(d) {
   const el = dinoEl(d);
   if (!el) return;
   const p = document.createElement("div");
@@ -1402,8 +1466,6 @@ function spawnPoo(d) {
     cleanPoo(px, py);
   });
   dinosLayer.appendChild(p);
-  d.poos++;
-  applyCleanliness(d);
 }
 
 function cleanPoo(px, py) {
@@ -1550,6 +1612,7 @@ function sendDinoToPlay(at) {
     else if (at.id === "trampoline") { boingSound(); setTimeout(boingSound, 500); setTimeout(boingSound, 1000); fxAt(at, "⭐"); }
     else if (at.id === "ballpit") { boingSound(); setTimeout(giggle, 400); fxAt(at, "🔴"); }
     else if (at.id === "bath") { splashSound(); giveBathBubbles(d); fxAt(at, "🫧"); }
+    else if (at.id === "potty") { pottySuccess(d); }
     // happiness + energy from playing
     d.happiness = Math.min(100, d.happiness + 25);
     d.energy = Math.max(0, d.energy - 10);
@@ -1587,6 +1650,33 @@ function giveBathBubbles(d) {
   refreshStatus();
 }
 
+/* ---------------- Potty training reward ---------------- */
+function pottySuccess(d) {
+  const el = dinoEl(d);
+  if (d.pottyUrge > 40) {
+    // the dino actually needed to go — real potty success!
+    d.pottyUrge = 0;
+    d.pottyScore++;
+    d.happiness = Math.min(100, d.happiness + 20);
+    updatePottyUrgency(d);
+    happySound(); giggle(); setTimeout(happySound, 300);
+    fxAt(ATTRACTIONS.find(a => a.id === "potty"), "🎉");
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => popEmoji(
+        (el.getBoundingClientRect().x + Math.random() * 80),
+        (el.getBoundingClientRect().y - 20), "⭐"), i * 180);
+    }
+    bubble(el, "I did it in the potty! 🚽⭐");
+    speak("Hooray! " + (d.customName || d.name) + " went poo in the potty! Great job! What a big dino!");
+    toast("🚽 Great job! " + (d.customName || d.name) + " used the potty! ⭐⭐⭐");
+  } else {
+    // no urge; the dino just tries and nothing happens — gentle
+    bubble(el, "Nothing yet… maybe later! 🚽");
+    speak("Nothing yet. Maybe next time!");
+  }
+  refreshStatus();
+}
+
 /* ---------------- Lifecycle loop ---------------- */
 setInterval(() => {
   dinos.forEach(d => {
@@ -1595,12 +1685,25 @@ setInterval(() => {
     // happiness follows hunger and cleanliness
     const targetHappy = Math.max(0, (d.hunger - 20) * 0.9) * (d.cleanliness > 50 ? 1 : 0.6);
     d.happiness = Math.max(0, d.happiness - (d.happiness > targetHappy ? 1.2 : 0));
-    // digestion: fed dinos eventually poo
-    if (d.hunger < 96 && d.fedCount > 0 && d.poos < 4 && Math.random() < POO_CHANCE) {
-      spawnPoo(d);
-      if (d.poos === 1) {
+    // potty training: the urge builds after eating. If the kid doesn't take
+    // the dino to the Potty Spot in time → accident on the grass.
+    if (d.pottyUrge > 0 && d.pottyUrge <= 100) {
+      d.pottyUrge += 3.5;
+      updatePottyUrgency(d);
+      if (d.pottyUrge > 60 && Math.random() < .3) {
         const el = dinoEl(d);
-        if (el) bubble(el, "Oops! I poo-pooed… 💩");
+        if (el) bubble(el, "I need the potty! 🚽");
+      }
+      if (d.pottyUrge > 100) {
+        // accident!
+        d.pottyUrge = 0;
+        d.poos = Math.min(4, d.poos + 1);
+        spawnPooPile(d);
+        applyCleanliness(d);
+        const el = dinoEl(d);
+        if (el) bubble(el, "Oops! Accident… 💩");
+        speak("Oops! " + (d.customName || d.name) + " had an accident. Next time, tap the potty!");
+        sadSound();
       }
     }
     if (d.hunger <= 0) {
